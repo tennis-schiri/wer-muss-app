@@ -68,6 +68,7 @@
       diff.textContent='–';
       action.disabled=false;
       action.textContent='FINGER AUFLEGEN & HALTEN';
+      action.classList.remove('lost');
       nextRandom.hidden=true;
       awaitingRandom=false;
     }
@@ -194,7 +195,7 @@
     // Desktop keyboard: hold and release Space; Enter also works when focused.
     document.addEventListener('keydown',event=>{
       const tag=event.target?.tagName?.toUpperCase();
-      const editable=tag==='INPUT'||tag==='TEXTAREA'||tag==='SELECT'||event.target?.isContentEditable;
+      const editable=tag==='INPUT'||tag==='TEXTAREA'||tag==='SELECT'||tag==='A'||(tag==='BUTTON'&&event.target!==action)||event.target?.isContentEditable;
       const holdingKey=event.code==='Space'||(event.code==='Enter'&&event.target===action);
       if(!holdingKey||editable)return;
       event.preventDefault();
