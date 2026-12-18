@@ -178,6 +178,7 @@
   "9:41": "9:41",
   "Eigene Zeit": "Custom time",
   "ZUFALL": "RANDOM",
+  "Finger gedrückt halten und zur Zielzeit loslassen. Zu früh bedeutet verloren! Mit 5, 10, 15 Sekunden, eigener oder vorher angezeigter Zufallszeit.": "Hold your finger down and release at the target. Too early means you lose! Choose 5, 10 or 15 seconds, a custom time or a random target shown in advance.",
   "ZIELZEIT": "TARGET TIME",
   "FINGER AUFLEGEN & HALTEN": "TOUCH & HOLD",
   "GEDRÜCKT HALTEN …": "KEEP HOLDING …",
