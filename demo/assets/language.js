@@ -215,8 +215,8 @@
       return translations[value];
     }
     const patterns = [
-      [/^Finger auflegen, halten und erst bei ([\\d.,]+) Sekunden loslassen\\. Zu früh = verloren!$/, (_, n) => 'Touch and hold, then release at ' + n.replace(',', '.') + ' seconds. Too early = loss!'],
-      [/^Halte den Finger! Loslassen VOR ([\\d.,]+) Sekunden bedeutet verloren\\.$/, (_, n) => 'Keep holding! Release BEFORE ' + n.replace(',', '.') + ' seconds and you lose.'],
+      [/^Finger auflegen, halten und erst bei ([\d.,]+) Sekunden loslassen\. Zu früh = verloren!$/, (_, n) => 'Touch and hold, then release at ' + n.replace(',', '.') + ' seconds. Too early = loss!'],
+      [/^Halte den Finger! Loslassen VOR ([\d.,]+) Sekunden bedeutet verloren\.$/, (_, n) => 'Keep holding! Release BEFORE ' + n.replace(',', '.') + ' seconds and you lose.'],
       [/^Stoppe die Zeit möglichst genau bei ([\d.,]+) Sekunden\.$/, (_, n) => 'Stop as close as possible to ' + n.replace(',', '.') + ' seconds.'],
       [/^Zeit abgelaufen! (\d+) Punkte\.$/, (_, n) => 'Time is up! ' + n + ' points.'],
       [/^Geschafft! (\d+) % Kaffee gerettet\.$/, (_, n) => 'Done! Saved ' + n + '% of the coffee.'],
