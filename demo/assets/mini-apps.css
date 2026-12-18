@@ -28,7 +28,7 @@
 /* Punktlandung: three quick presets plus custom target with one decimal place. */
 body[data-game="punktlandung"] .pl-presets {
   display:grid;
-  grid-template-columns:repeat(3,minmax(0,1fr));
+  grid-template-columns:repeat(4,minmax(0,1fr));
   gap:7px;
 }
 body[data-game="punktlandung"] .pl-presets .choice {
@@ -105,6 +105,7 @@ body[data-game="punktlandung"] .pl-target-hint {
 }
 body[data-game="punktlandung"] .big-digits {margin-top:21px;}
 @media(max-width:520px){
+  body[data-game="punktlandung"] .pl-presets{grid-template-columns:repeat(2,minmax(0,1fr));}
   body[data-game="punktlandung"] .pl-custom-target{gap:7px;padding:8px;}
   body[data-game="punktlandung"] .pl-presets{gap:5px;}
   body[data-game="punktlandung"] .pl-presets .choice{font-size:11px;padding:10px 3px;}
@@ -113,4 +114,73 @@ body[data-game="punktlandung"] .big-digits {margin-top:21px;}
 }
 @media(prefers-reduced-motion:reduce){
   body[data-game="punktlandung"] .pl-custom-target {transition:none!important;}
+}
+
+
+/* Finger halten, bei Zielzeit loslassen – immer mit VORHER sichtbarer Zielzeit. */
+body[data-game="punktlandung"] .pl-target-banner {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  padding:12px 16px;
+  margin:16px 0 0;
+  border:1px solid #6f6192;
+  border-radius:14px;
+  background:linear-gradient(112deg,#302743,#1f1b35);
+}
+body[data-game="punktlandung"] .pl-target-banner>span {
+  color:#c8b7e5;
+  font-size:11px;
+  font-weight:900;
+  letter-spacing:.14em;
+}
+body[data-game="punktlandung"] #target-display {
+  color:var(--lemon);
+  font-size:clamp(24px,6.6vw,35px);
+  line-height:1.15;
+  font-weight:950;
+  letter-spacing:-.05em;
+  font-variant-numeric:tabular-nums;
+  white-space:nowrap;
+}
+body[data-game="punktlandung"] .pl-random-choice.active {
+  background:#b9a3ff;
+  color:#171229;
+  border-color:#b9a3ff;
+}
+body[data-game="punktlandung"] .pl-hold-action{
+  min-height:75px;
+  width:100%;
+  touch-action:none;
+  user-select:none;
+  -webkit-user-select:none;
+  -webkit-touch-callout:none;
+  cursor:pointer;
+  font-weight:950;
+  letter-spacing:.025em;
+  white-space:normal;
+  line-height:1.35;
+  border-radius:17px;
+  transition:background .12s,transform .12s;
+}
+body[data-game="punktlandung"] .pl-hold-action.holding{
+  background:#71e6c8;
+  color:#111224;
+  transform:scale(.99);
+}
+body[data-game="punktlandung"] .pl-hold-action.lost:not(.holding){
+  background:#ff9288;
+  color:#111224;
+}
+body[data-game="punktlandung"] .pl-next-controls{margin-top:8px;}
+body[data-game="punktlandung"] #next-random{width:100%;min-height:48px;}
+body[data-game="punktlandung"] .big-digits{margin-top:13px;}
+@media(max-width:520px){
+  body[data-game="punktlandung"] .pl-target-banner{padding:10px 12px;}
+  body[data-game="punktlandung"] #target-display{font-size:29px;}
+  body[data-game="punktlandung"] .pl-hold-action{min-height:75px;font-size:13px;}
+}
+@media(prefers-reduced-motion:reduce){
+  body[data-game="punktlandung"] .pl-hold-action{transition:none!important;}
 }
