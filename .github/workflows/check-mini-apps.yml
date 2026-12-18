@@ -26,6 +26,11 @@ jobs:
           node --check demo/tests/mobile-readiness.test.cjs
           node demo/tests/mobile-readiness.test.cjs
 
+      - name: Punktlandung: Fingerhalten, Frühverlust und Zufallszeit testen
+        run: |
+          node --check demo/tests/punktlandung-release.test.cjs
+          node demo/tests/punktlandung-release.test.cjs
+
       - name: Kaffee-Physik und Verschütten automatisch testen
         run: node demo/tests/coffee-physics.test.cjs
 
@@ -97,7 +102,11 @@ jobs:
           assert 'mini-time-custom' in home, 'Eigene Zielzeit in Handy-Vorschau fehlt'
           js = (demo / 'assets' / 'mini-apps.js').read_text(encoding='utf-8')
           assert 'function parseCustom()' in js and 'Number(value.replace' in js, 'Dezimaleingabe wird nicht verarbeitet'
-          assert 'usingCustom' in js and 'customInput.disabled=true' in js, 'Eigene Zielzeit wird während des Laufs nicht gesperrt'
+          assert 'usingCustom' in js and 'customInput.disabled=!enabled' in js, 'Eigene Zielzeit wird während des Laufs nicht gesperrt'
+          assert 'id="random-target"' in pl and 'id="target-display"' in pl, 'Zufallsmodus und sichtbare Zielzeit fehlen'
+          assert 'id="next-random"' in pl, 'Nächste Zufallszeit darf erst bewusst gezogen werden'
+          assert 'elapsed<target' in js and "diff.textContent='VERLOREN'" in js, 'Frühes Loslassen muss automatisch verlieren'
+          assert "action.addEventListener('pointerdown'" in js and "action.addEventListener('pointerup'" in js, 'Finger-halten-und-loslassen-Steuerung fehlt'
           assert 'formatTarget(target)' in js, 'Zielzeit wird nicht auf eine Nachkommastelle formatiert'
           lang = (demo / 'assets' / 'language.js').read_text(encoding='utf-8')
           assert '"Eigene Zeit": "Custom time"' in lang, 'Englische Beschriftung fehlt'
