@@ -104,7 +104,7 @@ for(const slug of frames){
     el('main-action').fire('pointerup');
     assert.match(String(el('difference').textContent),/0,00/);
     el('random-target').fire('click');
-    assert.match(String(el('target-display').textContent),/^\\d{1,2},\\d s$/);
+    assert.match(String(el('target-display').textContent),/^\d{1,2},\d s$/);
     el('main-action').fire('pointerdown');
     game.advance(10);
     el('main-action').fire('pointerup');
