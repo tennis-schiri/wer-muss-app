@@ -14,99 +14,215 @@
   if(game === 'punktlandung') {
     const clock=$('clock'), action=$('main-action'), best=$('best'), diff=$('difference'), blind=$('blind');
     const customInput=$('custom-target'), customRow=$('custom-target-row');
+    const randomButton=$('random-target'), nextRandom=$('next-random'), targetDisplay=$('target-display');
     const options=[...document.querySelectorAll('[data-target]')];
-    let target=10, usingCustom=false, start=0, running=false, animation=0, bestGap=Infinity;
+    let target=10, usingCustom=false, randomMode=false;
+    let running=false, animation=0, start=0, activePointerId=null, keyboardHeld=false, awaitingRandom=false;
+
     const formatTarget=value=>value.toFixed(1).replace('.',',');
-    // Accept German or English decimal separators. Reject more than one fractional digit.
+    // Free input supports a single decimal; random targets are equally spaced at 0.1 s.
     function parseCustom() {
       const value=customInput.value.trim();
-      if(!/^\d{1,3}(?:[.,]\d)?$/.test(value)) return null;
+      if(!/^\d{1,3}(?:[.,]\d)?$/.test(value))return null;
       const parsed=Number(value.replace(',','.'));
-      return Number.isFinite(parsed)&&parsed>=.1&&parsed<=999.9 ? parsed : null;
+      return Number.isFinite(parsed)&&parsed>=.1&&parsed<=999.9?parsed:null;
     }
-    function showBest(){const v=recall('punktlandung-'+target);best.textContent=v>0?fmt(v)+' s':'–';}
-    function showTarget(){status('Stoppe die Zeit möglichst genau bei '+formatTarget(target)+' Sekunden.');}
+    function bestKey() {
+      // Preserve existing stored records for 5/10/15 and individual custom times.
+      return 'punktlandung-'+(randomMode?'zufall':String(target));
+    }
+    function getBest() {
+      try {
+        const raw=localStorage.getItem('wm-mini-'+bestKey());
+        if(raw===null)return null;
+        const n=Number(raw);
+        return Number.isFinite(n)&&n>=0?n:null;
+      } catch(_) {return null;}
+    }
+    function showBest(){
+      const record=getBest();
+      best.textContent=record===null?'–':fmt(record)+' s';
+    }
+    function showTarget(){
+      targetDisplay.textContent=formatTarget(target)+' s';
+      status('Finger auflegen, halten und erst bei '+formatTarget(target)+' Sekunden loslassen. Zu früh = verloren!');
+    }
     function markSelection(){
-      for(const option of options) {
-        const selected=!usingCustom&&Number(option.dataset.target)===target;
+      options.forEach(option=>{
+        const selected=!usingCustom&&!randomMode&&Number(option.dataset.target)===target;
         option.classList.toggle('active',selected);
         option.setAttribute('aria-pressed',String(selected));
-      }
+      });
+      randomButton.classList.toggle('active',randomMode);
+      randomButton.setAttribute('aria-pressed',String(randomMode));
       customRow.classList.toggle('active',usingCustom);
       customInput.setAttribute('aria-invalid',String(usingCustom&&parseCustom()===null));
+    }
+    function unlockSettings(enabled){
+      options.forEach(option=>{option.disabled=!enabled;});
+      randomButton.disabled=!enabled;
+      customInput.disabled=!enabled;
     }
     function resetReadout(){
       clock.textContent='00,00';
       diff.textContent='–';
-      action.textContent='STARTEN';
+      action.disabled=false;
+      action.textContent='FINGER AUFLEGEN & HALTEN';
+      nextRandom.hidden=true;
+      awaitingRandom=false;
     }
     function setCustom(format=false){
       if(running)return;
       usingCustom=true;
+      randomMode=false;
       const next=parseCustom();
+      resetReadout();
       if(next===null){
+        targetDisplay.textContent='–';
         best.textContent='–';
         status('Bitte eine Zielzeit zwischen 0,1 und 999,9 Sekunden mit maximal einer Nachkommastelle eingeben.');
-      }else{
+        action.disabled=true;
+      } else {
         target=next;
         if(format)customInput.value=formatTarget(target);
         showBest();
         showTarget();
       }
-      resetReadout();
       markSelection();
     }
+    function chooseRandom() {
+      if(running)return;
+      const previous=target;
+      let tenths=30+Math.floor(Math.random()*121); // inclusive 3.0 … 15.0
+      if(tenths===Math.round(previous*10))tenths=tenths===150?30:tenths+1;
+      target=tenths/10;
+      usingCustom=false;
+      randomMode=true;
+      resetReadout();
+      markSelection();
+      showBest();
+      showTarget(); // The player sees the random target BEFORE touching start.
+    }
     function render(){
-      const t=(performance.now()-start)/1000;
-      clock.textContent=blind.checked?'••,••':fmt(t);
+      const elapsed=(performance.now()-start)/1000;
+      clock.textContent=blind.checked?'••,••':fmt(elapsed);
       if(running)animation=requestAnimationFrame(render);
     }
-    function stop(){
+    function finish(cancelled=false){
+      if(!running)return;
       running=false;
       cancelAnimationFrame(animation);
-      const elapsed=(performance.now()-start)/1000, gap=Math.abs(elapsed-target);
+      const elapsed=(performance.now()-start)/1000;
       clock.textContent=fmt(elapsed);
-      diff.textContent=fmt(gap)+' s';
-      status(gap<.05?'Volltreffer! Unglaublich präzise.':gap<.25?'Ganz knapp! Noch eine Runde?':'Knapp vorbei. Versuch es noch einmal!');
-      if(gap<bestGap)bestGap=gap;
-      const old=recall('punktlandung-'+target);
-      if(old===0||gap<old){remember('punktlandung-'+target,gap);showBest();}
-      options.forEach(option=>option.disabled=false);
-      customInput.disabled=false;
-      action.textContent='NOCHMAL STARTEN';
+      unlockSettings(true);
+      keyboardHeld=false;
+      activePointerId=null;
+      action.classList.remove('holding');
+      const early=cancelled||elapsed<target;
+      if(early){
+        diff.textContent='VERLOREN';
+        status(cancelled?'Abgebrochen – leider verloren!':'Zu früh losgelassen – automatisch verloren!');
+        action.classList.add('lost');
+      }else{
+        const gap=elapsed-target;
+        diff.textContent=fmt(gap)+' s';
+        status(gap<.05?'Punktlandung! Perfekt getroffen.':gap<.25?'Ganz knapp! Noch eine Runde?':'Zu spät! Versuch es noch einmal.');
+        const previous=getBest();
+        if(previous===null||gap<previous){
+          remember(bestKey(),gap);
+          showBest();
+        }
+        action.classList.remove('lost');
+      }
+      if(randomMode){
+        awaitingRandom=true;
+        action.disabled=true;
+        action.textContent='RUNDE BEENDET';
+        nextRandom.hidden=false;
+      }else{
+        action.disabled=false;
+        action.textContent='NOCHMAL HALTEN';
+      }
     }
-    action.addEventListener('click',()=>{
-      if(running){stop();return;}
+    function begin(){
+      if(running||awaitingRandom||action.disabled)return false;
       if(usingCustom){
-        const custom=parseCustom();
-        if(custom===null){
+        const valid=parseCustom();
+        if(valid===null){
           setCustom();
           customInput.focus();
-          return;
+          return false;
         }
-        target=custom;
+        target=valid;
         customInput.value=formatTarget(target);
       }
       running=true;
+      action.classList.remove('lost');
+      action.classList.add('holding');
       start=performance.now();
       diff.textContent='–';
-      status('Warte auf den richtigen Moment …');
-      action.textContent='STOPP!';
-      options.forEach(option=>option.disabled=true);
-      customInput.disabled=true;
+      unlockSettings(false);
+      status('Halte den Finger! Loslassen VOR '+formatTarget(target)+' Sekunden bedeutet verloren.');
+      action.textContent='GEDRÜCKT HALTEN …';
       render();
-    });
-    for(const option of options){
-      option.addEventListener('click',()=>{
-        if(running)return;
-        usingCustom=false;
-        target=Number(option.dataset.target);
-        markSelection();
-        resetReadout();
-        showBest();
-        showTarget();
-      });
+      return true;
     }
+    // A real finger/mouse press starts the clock. Releasing it IS the stop.
+    // Pointer capture keeps the gesture reliable when the finger slides off the button.
+    action.addEventListener('pointerdown',event=>{
+      if(event.button!==undefined&&event.button!==0)return;
+      if(running||awaitingRandom)return;
+      event.preventDefault();
+      if(begin()){
+        activePointerId=event.pointerId;
+        try{action.setPointerCapture(event.pointerId);}catch(_){}
+      }
+    });
+    action.addEventListener('pointerup',event=>{
+      if(running&&event.pointerId===activePointerId){
+        event.preventDefault();
+        finish();
+      }
+    });
+    action.addEventListener('pointercancel',event=>{
+      if(running&&event.pointerId===activePointerId)finish(true);
+    });
+    action.addEventListener('lostpointercapture',()=>{
+      if(running&&activePointerId!==null)finish(true);
+    });
+
+    // Desktop keyboard: hold and release Space; Enter also works when focused.
+    document.addEventListener('keydown',event=>{
+      const tag=event.target?.tagName?.toUpperCase();
+      const editable=tag==='INPUT'||tag==='TEXTAREA'||tag==='SELECT'||event.target?.isContentEditable;
+      const holdingKey=event.code==='Space'||(event.code==='Enter'&&event.target===action);
+      if(!holdingKey||editable)return;
+      event.preventDefault();
+      if(!event.repeat&&!keyboardHeld&&!running&&begin())keyboardHeld=true;
+    });
+    document.addEventListener('keyup',event=>{
+      if(event.code==='Space'||event.code==='Enter'){
+        if(keyboardHeld){
+          event.preventDefault();
+          finish();
+        }
+      }
+    });
+    window.addEventListener('blur',()=>{if(running)finish(true);});
+    document.addEventListener('visibilitychange',()=>{if(document.hidden&&running)finish(true);});
+
+    options.forEach(option=>option.addEventListener('click',()=>{
+      if(running)return;
+      usingCustom=false;
+      randomMode=false;
+      target=Number(option.dataset.target);
+      resetReadout();
+      markSelection();
+      showBest();
+      showTarget();
+    }));
+    randomButton.addEventListener('click',chooseRandom);
+    nextRandom.addEventListener('click',chooseRandom);
     customInput.addEventListener('focus',()=>setCustom());
     customInput.addEventListener('input',()=>setCustom());
     customInput.addEventListener('blur',()=>{if(usingCustom)setCustom(true);});
@@ -116,14 +232,10 @@
         customInput.blur();
       }
     });
-    document.addEventListener('keydown',event=>{
-      if(event.code==='Space'&&!(event.target instanceof HTMLInputElement)){
-        event.preventDefault();
-        action.click();
-      }
-    });
-    showBest();
+    resetReadout();
     markSelection();
+    showBest();
+    showTarget();
   }
 
   if(game === 'fingerchaos') {
