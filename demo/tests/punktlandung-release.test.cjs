@@ -128,7 +128,7 @@ function newGame(randoms=[.2,.25,.3]){
 
 // Random time is announced in advance, each tenth is in inclusive range 3.0..15.0.
 {
-  const g=newGame([0,.5,1,1]);
+  const g=newGame([0,.5,.999,.999]);
   g.el('random-target').dispatch('click');
   assert.equal(g.el('target-display').textContent,'3,0 s');
   g.press();g.advance(2500);g.release();
