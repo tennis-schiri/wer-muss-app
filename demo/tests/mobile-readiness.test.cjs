@@ -49,7 +49,7 @@ function createGame(game){
         get width(){return el.styles.width},set width(v){el.styles.width=v},
         get height(){return el.styles.height},set height(v){el.styles.height=v}
       },
-      classList:{toggle(k,on){if(on)el.classes.add(k);else el.classes.delete(k)},remove(k){el.classes.delete(k)}},
+      classList:{toggle(k,on){if(on)el.classes.add(k);else el.classes.delete(k)},remove(k){el.classes.delete(k)},add(k){el.classes.add(k)}},
       addEventListener(k,fn){const list=el.listeners.get(k)||[];list.push(fn);el.listeners.set(k,list)},
       setAttribute(k,v){el.attrs[k]=String(v)},
       setPointerCapture(){},
