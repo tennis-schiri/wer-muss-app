@@ -68,7 +68,7 @@ function createGame(game){
     'custom-target-row','status','score','left','tap-target','tap-trap','tap-zone',
     'coffee','coffee-foam','coffee-sheen','cup','cup-scene','level','sensor-btn',
     'balloon','hold','points','risk','reset','question','player-label','guess',
-    'submit-guess','reveal','round','scores','next'
+    'submit-guess','reveal','round','scores','next','random-target','next-random','target-display'
   ];
   ids.forEach(id=>create(id));
   const saved=new Map();
@@ -99,10 +99,16 @@ for(const slug of frames){
   if(slug==='punktlandung'){
     el('custom-target').value='7,5';
     el('custom-target').fire('input');
-    el('main-action').fire('click');
+    el('main-action').fire('pointerdown');
     game.advance(7500);
-    el('main-action').fire('click');
+    el('main-action').fire('pointerup');
     assert.match(String(el('difference').textContent),/0,00/);
+    el('random-target').fire('click');
+    assert.match(String(el('target-display').textContent),/^\\d{1,2},\\d s$/);
+    el('main-action').fire('pointerdown');
+    game.advance(10);
+    el('main-action').fire('pointerup');
+    assert.equal(el('difference').textContent,'VERLOREN');
   }else if(slug==='fingerchaos'){
     el('main-action').fire('click');
     el('tap-target').fire('click');
