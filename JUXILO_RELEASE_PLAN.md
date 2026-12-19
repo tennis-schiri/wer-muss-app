@@ -1,6 +1,6 @@
 # JUXILO – Veröffentlichungsreihenfolge
 
-**Festgelegt am 18.12.2026.** Veröffentlichung der nativen Apps in dieser Reihenfolge, nicht parallel.
+**Aktualisiert am 19.12.2026.** Veröffentlichung der nativen Apps in dieser Reihenfolge, nicht parallel.
 
 ## 1. Wer muss?! – als erste App zeitnah veröffentlichen
 
@@ -41,8 +41,25 @@ Priorität **P2 / nach Wer muss?!**.
 
 **Status:** Browser-Demo erweitert; native Punktlandung-App und Store-Veröffentlichung noch nicht bestätigt.
 
+## 3. Gib weiter! – dritte Veröffentlichung (siebtes JUXILO-Produkt)
+
+Priorität **P3 / nach Punktlandung!**.
+
+- Partyspiel ohne Anmeldung oder feste Spielerzahl: Smartphone in der Runde weiterreichen; wer es beim Ablauf des unsichtbaren Zufallstimers hält, verliert.
+- Drei Modi: Schnell (5–15 s), Normal (15–45 s), Nervenkitzel (30–90 s). Die konkrete Laufzeit wird nicht angezeigt.
+- Tickgeräusche, gelegentliche Vibrationen und eine spielerische virtuelle Explosion als Rundensignal; Ton und Vibration abschaltbar.
+- Einfacher Start, Abbrechen und Neustart; Timer bei Abbruch und Verlassen der App zuverlässig beenden. Keine Aufforderung, das Gerät zu werfen.
+- Deutsch/Englisch, offline spielbar; kostenlos mit dezenten Bannern oder einmalig 1,99 € werbefrei pro App gemäß Monetarisierungskonzept.
+- Zunächst Browser-Prototyp, dann native App; Endgerätetests und Store-Prüfung vor Veröffentlichung.
+
+**Status:** Konzept beschlossen am 19.12.2026; noch nicht entwickelt. Name noch nicht auf Verfügbarkeit geprüft.
+
 ## Weitere JUXILO-Apps
 
-Fingerchaos, Nicht kleckern!, Nur noch einmal! und Völlig daneben! folgen erst nach den beiden priorisierten Veröffentlichungen. Genaue Reihenfolge ist offen.
+Fingerchaos, Nicht kleckern!, Nur noch einmal! und Völlig daneben! folgen nach den drei priorisierten Veröffentlichungen. Genaue Reihenfolge ist offen.
+
+## Unverbindlicher Zeitrahmen
+
+Wer muss?!: Januar 2027 (iOS-Ziel 10.01., abhängig von Tests und Freigabe); Punktlandung!: Februar 2027; Gib weiter!: danach, frühestens März 2027 als Planungsannahme. Android-Termine hängen auch von den Store-Testanforderungen ab. Weitere Apps erst nach Kapazität und erfolgreicher Freigabe der vorherigen Apps.
 
 **Wichtig:** `juxilo.de` und `demo.juxilo.de` sind Websites und werden über getrennte GitHub-Actions-Workflows ausgerollt. Ein Website-Upload veröffentlicht **keine** native App in einem Store.
