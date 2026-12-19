@@ -27,6 +27,9 @@ jobs:
       - name: Fehlende iOS-Projektdateien erzeugen
         run: flutter create --platforms=ios --project-name wer_muss .
 
+      - name: AdMob Test-App-ID konfigurieren
+        run: /usr/libexec/PlistBuddy -c "Add :GADApplicationIdentifier string ca-app-pub-3940256099942544~1458002511" ios/Runner/Info.plist
+
       - name: Dart-Code analysieren
         run: flutter analyze
 
