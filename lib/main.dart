@@ -8,6 +8,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import 'selection.dart';
+import 'start_banner.dart';
 import 'brand_icon.dart';
 import 'app_information.dart';
 import 'language.dart';
@@ -176,6 +177,7 @@ class WelcomeScreen extends StatelessWidget {
                   ),
                 ),
               ),
+              const StartBanner(),
             ],
           ),
         ),
