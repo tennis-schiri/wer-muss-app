@@ -1,0 +1,58 @@
+<!doctype html>
+<!-- Source fingerprint MW-WMA-2026-8d573e4b | Copyright (c) 2026 Michael Wiedeck. All rights reserved. -->
+<html lang="de">
+<head>
+<meta name="source-fingerprint" content="MW-WMA-2026-8d573e4b">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#111224"><meta name="robots" content="noindex,nofollow">
+<meta name="description" content="Gib weiter! – interaktiver Browser-Prototyp aus der JUXILO Spaß-App-Sammlung.">
+<title>Gib weiter! – JUXILO</title>
+<link rel="icon" type="image/svg+xml" href="../../assets/logos/gw01-icon.svg">
+<link rel="stylesheet" href="../../assets/mini-apps.css">
+<link rel="stylesheet" href="../../assets/juxilo.css">
+<link rel="stylesheet" href="../../assets/phone-frames.css">
+<link rel="stylesheet" href="../../assets/scroll-ui.css">
+<link rel="stylesheet" href="../../assets/gib-weiter.css">
+</head>
+<body data-game="gib-weiter">
+<header class="header"><div class="wrap header-inner">
+    <a class="brand juxilo-brand" href="../../index.html" aria-label="JUXILO Startseite">
+      <img src="../../assets/juxilo-jx04-icon.svg" alt="" width="50" height="50">
+      <span class="brand-copy"><span class="brand-name">JUXILO</span><span class="brand-suffix">Die Spaß-App-Sammlung</span></span>
+    </a>
+    <nav class="nav" aria-label="Navigation">
+      <a class="nav-accent" href="../../index.html#apps">Alle Apps ansehen</a>
+      <div class="mini-lang" role="group" aria-label="Language / Sprache"><button type="button" data-language="de" aria-pressed="true">DE</button><button type="button" data-language="en" aria-pressed="false">EN</button></div>
+    </nav>
+  </div></header>
+<main class="game-shell">
+<nav class="game-toolbar" aria-label="Spielsteuerung"><button class="restart-app" id="restart-app" type="button">↻ Neu starten</button><a href="../../index.html">⌂ Zur Startseite</a></nav>
+<div class="game-head"><img class="app-logo" src="../../assets/logos/gw01-icon.svg" alt="" width="82" height="82" decoding="async"><div><span class="eyebrow">Browser-Test · Prototyp</span><h1>Gib weiter!</h1><p>Reiche das Handy weiter. Wer es beim Knall hält, verliert!</p></div></div>
+<div class="device-demo" aria-label="Interaktive Demo im Smartphone-Rahmen">
+<div class="device-phone">
+  <div class="device-glass">
+    <div class="device-statusbar" aria-hidden="true"><span>9:41</span><span class="device-island"></span><span class="device-signal">▮▮▮ <span class="device-battery"></span></span></div>
+    <div class="device-viewport"><section class="game-board" aria-label="Spielbereich">
+<div class="tiny">GIB WEITER!</div>
+<div class="game-controls gw-modes" role="group" aria-label="Spielmodus">
+<button class="choice" data-mode="quick" aria-pressed="false" type="button"><span>SCHNELL</span><br>5–15 s</button>
+<button class="choice active" data-mode="normal" aria-pressed="true" type="button"><span>NORMAL</span><br>15–45 s</button>
+<button class="choice" data-mode="suspense" aria-pressed="false" type="button"><span>NERVENKITZEL</span><br>30–90 s</button>
+</div>
+<div class="gw-stage" id="gw-stage"><img src="../../assets/logos/gw01-icon.svg" alt="" width="140" height="140"><strong id="gw-title">GIB WEITER!</strong></div>
+<div class="game-status" id="gw-status" role="status" aria-live="polite">Bereit? Reiche das Handy herum, sobald die Runde beginnt.</div>
+<div class="gw-settings"><label><input type="checkbox" id="gw-sound" checked> Ton</label><label><input type="checkbox" id="gw-vibrate" checked> Vibration</label></div>
+<div class="game-controls"><button class="btn primary" id="gw-action" type="button">START!</button></div>
+</section></div>
+    <div class="device-home-bar" aria-hidden="true"></div>
+  </div>
+</div>
+<p class="device-demo-tip">Die Demo ist <strong>direkt im Handy spielbar</strong>. Innerhalb des Displays kannst du bei Bedarf scrollen.</p>
+</div>
+<p class="game-note">Tipp: Gib das Handy sicher von Hand zu Hand weiter. Nicht werfen! Die genaue Laufzeit bleibt geheim. Ton und Vibration sind optional und vom Browser abhängig.</p>
+</main>
+<footer class="footer wrap"><span><strong>JUXILO</strong> · Kleine Apps. Großer Spaß.</span><div class="footer-links"><a href="../../impressum.html">Impressum</a><a href="../../datenschutz.html">Datenschutz</a></div><a class="mw-credit" href="https://wiedeck.de/" target="_blank" rel="noopener noreferrer" aria-label="Webdesign und Entwicklung MW – wiedeck.de"><span class="mw-credit-label">Webdesign und Entwicklung</span><img class="mw-credit-mark" src="../../assets/mw-wave.svg" alt="" width="112" height="46" loading="lazy" decoding="async"></a></footer>
+<script src="../../assets/language.js" defer></script>
+<script src="../../assets/gib-weiter.js" defer></script>
+<script src="../../assets/scroll-ui.js" defer></script>
+</body></html>

@@ -52,7 +52,7 @@ Priorität **P3 / nach Punktlandung!**.
 - Deutsch/Englisch, offline spielbar; kostenlos mit dezenten Bannern oder einmalig 1,99 € werbefrei pro App gemäß Monetarisierungskonzept.
 - Zunächst Browser-Prototyp, dann native App; Endgerätetests und Store-Prüfung vor Veröffentlichung.
 
-**Status:** Konzept beschlossen am 19.12.2026; noch nicht entwickelt. Name noch nicht auf Verfügbarkeit geprüft.
+**Status:** Konzept beschlossen am 19.12.2026; spielbarer Browser-Prototyp im Repository, Live-Upload und Gerätetests noch zu bestätigen. Native App noch nicht entwickelt. Name noch nicht auf Verfügbarkeit geprüft.
 
 ## Weitere JUXILO-Apps
 

@@ -18,7 +18,7 @@ concurrency:
 
 jobs:
   deploy:
-    name: Alle sechs Demos per FTPS auf demo.juxilo.de hochladen
+    name: Alle sieben Demos per FTPS auf demo.juxilo.de hochladen
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
@@ -39,10 +39,13 @@ jobs:
             demo/apps/nicht-kleckern/index.html \
             demo/apps/nur-noch-einmal/index.html \
             demo/apps/voellig-daneben/index.html \
+            demo/apps/gib-weiter/index.html \
             demo/assets/mini-apps.css \
             demo/assets/juxilo.css \
             demo/assets/phone-frames.css \
             demo/assets/cartoon-coffee.css \
+            demo/assets/gib-weiter.js \
+            demo/assets/gib-weiter.css \
             demo/assets/mini-apps.js \
             demo/wm04b-logo.svg \
             demo/assets/juxilo.css \
@@ -75,6 +78,7 @@ jobs:
             demo/apps/nicht-kleckern/index.html \
             demo/apps/nur-noch-einmal/index.html \
             demo/apps/voellig-daneben/index.html \
+            demo/apps/gib-weiter/index.html \
             demo/impressum.html \
             demo/datenschutz.html; do
             grep -Fq "<meta name=\"source-fingerprint\" content=\"${fingerprint}\">" "$page" || { echo "::error::Wasserzeichen fehlt: $page"; exit 1; }
@@ -83,6 +87,8 @@ jobs:
             demo/assets/mini-apps.css \
             demo/assets/phone-frames.css \
             demo/assets/cartoon-coffee.css \
+            demo/assets/gib-weiter.js \
+            demo/assets/gib-weiter.css \
             demo/assets/mini-apps.js \
             demo/assets/scroll-ui.css \
             demo/assets/scroll-ui.js \

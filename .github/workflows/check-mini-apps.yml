@@ -19,9 +19,12 @@ jobs:
           persist-credentials: false
 
       - name: JavaScript-Syntax prüfen
-        run: node --check demo/assets/mini-apps.js
+        run: |
+          node --check demo/assets/mini-apps.js
+          node --check demo/assets/gib-weiter.js
+          node demo/tests/gib-weiter.test.cjs
 
-      - name: Handybedienung aller sechs Apps prüfen
+      - name: Handybedienung der bestehenden Apps prüfen
         run: |
           node --check demo/tests/mobile-readiness.test.cjs
           node demo/tests/mobile-readiness.test.cjs
@@ -54,7 +57,7 @@ jobs:
 
           demo = Path('demo')
           credit_pages = [demo/'index.html',demo/'impressum.html',demo/'datenschutz.html',*sorted((demo/'apps').glob('*/index.html'))]
-          assert len(credit_pages) == 9, 'Erwartet neun Demo-Seiten'
+          assert len(credit_pages) == 10, 'Erwartet zehn Demo-Seiten'
           for page in credit_pages:
               page_html = page.read_text(encoding='utf-8')
               assert page_html.count('class="mw-credit"') == 1, f'MW-Credit auf Demo-Seite fehlt oder doppelt: {page}'
@@ -62,15 +65,15 @@ jobs:
               assert 'href="https://wiedeck.de/"' in page_html, f'MW-Credit ohne Link: {page}'
           assert '<filter id="freistellen"' in (demo / 'assets' / 'mw-wave.svg').read_text(encoding='utf-8'), 'Freigestellte MW-Welle fehlt'
           home = (demo / 'index.html').read_text(encoding='utf-8')
-          assert home.count('class="mini-phone-preview"') == 6, 'Es müssen sechs eigene Handy-Vorschauen erscheinen.'
-          assert home.count('class="mini-phone-hardware"') == 6, 'Jede App-Kachel braucht einen Handy-Rahmen.'
+          assert home.count('class="mini-phone-preview"') == 7, 'Es müssen sieben eigene Handy-Vorschauen erscheinen.'
+          assert home.count('class="mini-phone-hardware"') == 7, 'Jede App-Kachel braucht einen Handy-Rahmen.'
           assert 'class="app-card featured' not in home, 'Keine JUXILO-App darf größer hervorgehoben werden.'
-          assert home.count('class="app-card app-') == 6, 'Alle Apps müssen das identische Kartenlayout verwenden.'
-          assert home.count('class="status preview">BROWSER-TEST</span>') == 6, 'Alle Apps brauchen denselben Kartenstatus.'
+          assert home.count('class="app-card app-') == 7, 'Alle Apps müssen das identische Kartenlayout verwenden.'
+          assert home.count('class="status preview">BROWSER-TEST</span>') == 7, 'Alle Apps brauchen denselben Kartenstatus.'
           phones = (demo / 'assets' / 'phone-frames.css').read_text(encoding='utf-8')
           assert 'grid-auto-rows: 1fr;' in phones, 'Einheitlich hohe Kachelreihen fehlen.'
           assert '.app-card.featured' not in phones, 'Spezialgrößen für die erste App sind noch aktiv.'
-          for slug in ['punktlandung', 'fingerchaos', 'nicht-kleckern', 'nur-noch-einmal', 'voellig-daneben']:
+          for slug in ['punktlandung', 'fingerchaos', 'nicht-kleckern', 'nur-noch-einmal', 'voellig-daneben', 'gib-weiter']:
               page = (demo / 'apps' / slug / 'index.html').read_text(encoding='utf-8')
               assert 'phone-frames.css' in page, f'Smartphone-Styles fehlen in {slug}'
               assert page.count('class="device-phone"') == 1, f'Kein eindeutiger interaktiver Handy-Rahmen in {slug}'
@@ -110,7 +113,7 @@ jobs:
           assert 'formatTarget(target)' in js, 'Zielzeit wird nicht auf eine Nachkommastelle formatiert'
           lang = (demo / 'assets' / 'language.js').read_text(encoding='utf-8')
           assert '"Eigene Zeit": "Custom time"' in lang, 'Englische Beschriftung fehlt'
-          print('Sechs Smartphone-Vorschauen, sechs spielbare Handy-Demos und Vollbildmodus geprüft.')
+          print('Sieben Smartphone-Vorschauen, sieben spielbare Handy-Demos und Vollbildmodus geprüft.')
           PY
 
       - name: Interne Links der Mini-App-Seiten prüfen
@@ -145,15 +148,15 @@ jobs:
           pages = list(root.rglob("*.html"))
           for page in pages:
               Links(page).feed(page.read_text(encoding="utf-8"))
-          assert len(pages) >= 9, "Mindestens Startseite, sechs Tests und zwei rechtliche Seiten erwartet"
+          assert len(pages) >= 10, "Mindestens Startseite, sieben Tests und zwei rechtliche Seiten erwartet"
           if errors:
               raise SystemExit("Fehlende lokale Ziele:\n" + "\n".join(errors))
           print(f"{len(pages)} HTML-Dateien und interne Links geprüft.")
           games = sorted((root / "apps").glob("*/index.html"))
-          assert len(games) == 6, f"Sechs Browser-Spiele erwartet, gefunden: {len(games)}"
+          assert len(games) == 7, f"Sieben Browser-Spiele erwartet, gefunden: {len(games)}"
           for page in games:
               html = page.read_text(encoding="utf-8")
               assert 'id="restart-app"' in html, f"Neustart fehlt auf {page}"
               assert 'href="../../index.html"' in html, f"Zur Startseite fehlt auf {page}"
-          print("Neustart und Startseiten-Link auf allen sechs Spielseiten vorhanden.")
+          print("Neustart und Startseiten-Link auf allen sieben Spielseiten vorhanden.")
           PY
