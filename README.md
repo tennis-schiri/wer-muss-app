@@ -2,11 +2,13 @@
 
 Eine kleine Zufalls-App für mehrere Finger auf **einem** Smartphone. Kein Login, kein Backend. Die bisherige Testversion ist werbefrei; für die späteren nativen JUXILO-Veröffentlichungen ist ein kostenloses, werbefinanziertes Modell geplant.
 
-## JUXILO-Geschäftsmodell (beschlossen 20.11.2026)
+## JUXILO-Geschäftsmodell (aktualisiert 19.12.2026)
 
-Alle sechs JUXILO-Apps sollen bei Veröffentlichung **kostenlos** und ohne gesperrte Spielmodi erhältlich sein. Die Finanzierung ist über **dezente Werbung außerhalb aktiver Spielrunden** und eine **optionale einmalige Werbefrei-Schaltung (Zielpreis 2,99 € pro App)** vorgesehen. Keine Abos, keine Pflichtvideos, keine Registrierung; Offline-Spiel bleibt möglich. Die **Werbe- und Kauftechnik ist noch nicht eingebaut**. Bei Veröffentlichung sind Datenschutz/Einwilligung, Store-Vorgaben und Kauf-Wiederherstellung zu erfüllen.
+Alle sieben geplanten JUXILO-Apps sollen bei Veröffentlichung **kostenlos** und ohne gesperrte Spielmodi erhältlich sein. Die Finanzierung ist über **dezente Banner auf dem Startbildschirm und gegebenenfalls in einem sicher getrennten Bereich unter dem Spielfeld** und eine **optionale einmalige Werbefrei-Schaltung (Zielpreis 1,99 € pro App)** vorgesehen. Keine Abos, keine Pflichtvideos, keine Registrierung; Offline-Spiel bleibt möglich. Ein Debug-Testbanner ist eingebunden; Produktionsanzeigen, Kauftechnik und Banner unter dem Spielfeld sind noch nicht freigegeben. Bei Veröffentlichung sind Datenschutz/Einwilligung, Store-Vorgaben und Kauf-Wiederherstellung zu erfüllen.
 
 Verbindliche Produktentscheidung, Anzeigenregeln und Implementierungs-Checkliste: [JUXILO_MONETARISIERUNG.md](JUXILO_MONETARISIERUNG.md).
+
+Veröffentlichungsreihenfolge und Konzept für die siebte App „Gib weiter!“: [JUXILO_RELEASE_PLAN.md](JUXILO_RELEASE_PLAN.md).
 
 ## Stand der Entwicklung
 
