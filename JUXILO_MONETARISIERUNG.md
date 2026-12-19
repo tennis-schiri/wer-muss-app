@@ -1,25 +1,23 @@
 # JUXILO – Monetarisierung und Release-Regeln
 
-**Entscheidung:** 20.11.2026  
-**Status:** Produktentscheidung getroffen, **technisch noch nicht umgesetzt**.  
-**Geltungsbereich:** Wer muss?!, Punktlandung!, Fingerchaos, Nicht kleckern!, Nur noch einmal!, Völlig daneben! (native iOS-/Android-Apps). Die Browser-Demos auf `demo.juxilo.de` bleiben ohne Werbung.
+**Entscheidung:** aktualisiert am 19.12.2026  
+**Status:** Produktentscheidung getroffen; erste native Testbanner-Integration vorhanden, Produktionsanzeigen und Werbefrei-Kauf noch nicht freigegeben.  
+**Geltungsbereich:** Wer muss?!, Punktlandung!, Fingerchaos, Nicht kleckern!, Nur noch einmal!, Völlig daneben!, Gib weiter! (native iOS-/Android-Apps). Die Browser-Demos auf `demo.juxilo.de` bleiben ohne Werbung.
 
 ## Geschäftsmodell
 
-1. **Alle sechs Apps kostenlos herunterladen und vollständig spielen.** Keine Paywall für Spielmodi, keine Registrierung, keine Abonnements.
-2. **Dezente Werbung** trägt die laufende Finanzierung. Zum Start nur kleine Banner auf Start-, Menü- und gegebenenfalls Ergebnisscreens; keine Banner über aktiven Spiel- oder Touchflächen.
-3. **Werbung entfernen** als freiwilliger **einmaliger, nicht verbrauchbarer In-App-Kauf**, Zielpreis **2,99 € pro App inklusive Umsatzsteuer** (vor Store-Freigabe und Tests final prüfen). Nach dem Kauf dauerhaft ohne Werbung; Wiederherstellen auf weiteren Geräten desselben Store-Kontos sicherstellen.
-4. Keine Pflichtvideos, keine Sperren zum Fortspielen, keine Werbung bei App-Start, keine Vollbildwerbung nach jeder Runde und keine manipulative Ansprache zur Freischaltung.
+1. **Alle sieben Apps kostenlos herunterladen und vollständig spielen.** Keine Paywall für Spielmodi, keine Registrierung, keine Abonnements.
+2. **Dezente Werbung** trägt die laufende Finanzierung. Kleine Banner auf Start-, Menü- und gegebenenfalls Ergebnisscreens sowie unter dem Spielfeld in einem getrennten, fest reservierten Bereich, sofern sicher und regelkonform; keine Banner über aktiven Spiel- oder Touchflächen.
+3. **Werbung entfernen** als freiwilliger **einmaliger, nicht verbrauchbarer In-App-Kauf**, Zielpreis **1,99 € pro App inklusive Umsatzsteuer** (vor Store-Freigabe und Tests final prüfen). Nach dem Kauf dauerhaft ohne Werbung; Wiederherstellen auf weiteren Geräten desselben Store-Kontos sicherstellen.
+4. Keine Pflichtvideos, keine Sperren zum Fortspielen, keine Vollbildwerbung bei App-Start, keine Vollbildwerbung nach jeder Runde und keine manipulative Ansprache zur Freischaltung.
 5. **Offline uneingeschränkt spielbar**, dann ohne Werbeabruf. Werbefrei-Käufe werden nach erfolgter Verifizierung lokal berücksichtigt. Für Kauf und Wiederherstellung kann zeitweise eine Internetverbindung notwendig sein.
 6. Jede App ist eigenständig. Ein gemeinsamer Bundle- oder JUXILO-Pass ist **derzeit nicht beschlossen**.
 
 ## Anzeigenplatzierung und UX
 
-- Wer muss?!: Banner auf Start-/Informationsseiten, **nicht** während Fingerauswahl, Countdown oder unmittelbar vor „Nochmal“.
-- Punktlandung!: Banner auf Start-/Menüseiten, **nicht** auf dem Stoppfeld oder während einer Runde.
-- Fingerchaos / Nicht kleckern!: Banner nur in Menüs, **nie** über bewegte Spielobjekte, Sensorflächen oder aktive Steuerung.
-- Nur noch einmal!: Banner nur auf Menü-/Einstellungsflächen; kein Video zwischen Ballonversuchen.
-- Völlig daneben!: Banner allenfalls bei Rundenübersicht / Menü, nicht über Fragen, Eingabefeldern oder Ergebnissen.
+- Für alle sieben Apps: Startbildschirm und optional ein fest reservierter Bannerbereich unterhalb des Spielfelds. Keine Überlagerung, kein Layoutsprung, ausreichend Abstand zu Spielflächen und Bedienelementen; auf zu kleinen Displays und bei erhöhtem Risiko versehentlicher Klicks ausblenden. Die Platzierung im Spiel ist eine Produktvorgabe unter Vorbehalt der AdMob-/Store-Regeln und erfolgreicher UX-Tests, keine bereits implementierte Freigabe.
+- Wer muss?! und Punktlandung!: Multitouch-/Halteflächen und Neustart-Tasten müssen ausreichend Abstand zur Anzeige haben; im Zweifel nur Start-/Menübanner.
+- Fingerchaos, Nicht kleckern!, Nur noch einmal!, Völlig daneben! und Gib weiter!: dieselben Regeln; insbesondere keine Werbung, die beim Weiterreichen des Geräts zu unbeabsichtigten Klicks führt.
 - Interstitial- oder Rewarded-Ads werden **nicht** im ersten Release eingesetzt. Später nur nach bewusstem Produktentscheid und erneutem UX-Test.
 - Keine Anzeige, wenn Nutzer „Werbung entfernen“ gekauft haben oder wenn noch keine datenschutzkonforme Anzeigenfreigabe möglich ist.
 
@@ -34,7 +32,7 @@
 - [ ] G. Echte Geräte auf iOS/Android testen: Multitouch, Countdown, Touch-Zonen, Werbefrei-Schaltung, Offline, Datenschutzdialoge, Darkmode, DE/EN und Barrierefreiheit.
 - [ ] H. Erst nach Rechts-/Store-Review, Datenschutzprüfung und bestandenen Tests in die Stores geben.
 
-**Technischer Ist-Zustand am 20.11.2026:** Eine native Flutter-Basis für „Wer muss?!“, sechs interaktive Browser-Demos. Weder echtes AdMob-SDK, noch nutzbares Werbeinventar, noch ein werbefrei-In-App-Kauf sind durch diese Planung implementiert. Website-Texte können das **geplante** Geschäftsmodell ankündigen, dürfen aber nicht behaupten, dass Werbung oder Kauf bereits verfügbar wären.
+**Technischer Ist-Zustand am 19.12.2026:** Native Flutter-Basis für „Wer muss?!“, sechs interaktive Browser-Demos, siebte App als Konzept. Google Mobile Ads SDK und ausdrücklich aktivierbares Debug-Testbanner für den Startbildschirm eingebunden; Build- und Gerätetests noch nicht bestätigt. Produktionsanzeigen, Banner unter Spielfeldern, UMP und Werbefrei-Kauf noch nicht umgesetzt bzw. freigegeben. Website-Texte dürfen das geplante Modell ankündigen, aber nicht behaupten, dass Werbung oder Kauf bereits verfügbar wären.
 
 ## Erfolg messen und nach drei Monaten prüfen
 
