@@ -6,6 +6,8 @@ on:
     paths:
       - '.github/workflows/ios-check.yml'
       - 'scripts/prepare-ios.sh'
+      - 'pubspec.yaml'
+      - 'pubspec.lock'
   workflow_dispatch:
     inputs:
       target:
