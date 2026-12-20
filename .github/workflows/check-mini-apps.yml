@@ -29,7 +29,7 @@ jobs:
           node --check demo/tests/mobile-readiness.test.cjs
           node demo/tests/mobile-readiness.test.cjs
 
-      - name: Punktlandung: Fingerhalten, Frühverlust und Zufallszeit testen
+      - name: 'Punktlandung: Fingerhalten, Frühverlust und Zufallszeit testen'
         run: |
           node --check demo/tests/punktlandung-release.test.cjs
           node demo/tests/punktlandung-release.test.cjs
