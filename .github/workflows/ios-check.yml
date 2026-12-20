@@ -2,6 +2,14 @@ name: iPhone-Build prüfen (manuell)
 
 on:
   workflow_dispatch:
+    inputs:
+      target:
+        description: 'iOS build target (both unsigned)'
+        type: choice
+        options:
+          - device
+          - simulator
+        default: device
 
 permissions:
   contents: read
@@ -21,14 +29,8 @@ jobs:
           channel: stable
           cache: true
 
-      - name: Abhängigkeiten laden
-        run: flutter pub get
-
-      - name: Fehlende iOS-Projektdateien erzeugen
-        run: flutter create --platforms=ios --project-name wer_muss .
-
-      - name: AdMob Test-App-ID konfigurieren
-        run: /usr/libexec/PlistBuddy -c "Add :GADApplicationIdentifier string ca-app-pub-3940256099942544~1458002511" ios/Runner/Info.plist
+      - name: iOS-Projekt mit registrierter Bundle-ID vorbereiten
+        run: bash scripts/prepare-ios.sh
 
       - name: Dart-Code analysieren
         run: flutter analyze
@@ -36,13 +38,26 @@ jobs:
       - name: Tests ausführen
         run: flutter test
 
+      - name: iPhone-Geräteversion (unsigniert) bauen
+        if: inputs.target == 'device'
+        run: flutter build ios --release --no-codesign --build-name=1.0 --build-number="$GITHUB_RUN_NUMBER"
+
       - name: iPhone-Simulator-Version bauen
+        if: inputs.target == 'simulator'
         run: flutter build ios --simulator --debug
 
       - name: Simulator-Build für Fehlersuche bereitstellen
-        if: success()
+        if: success() && inputs.target == 'simulator'
         uses: actions/upload-artifact@v4
         with:
           name: wer-muss-ios-simulator
           path: build/ios/iphonesimulator/Runner.app
+          retention-days: 7
+
+      - name: Geräte-Build für Prüfungen bereitstellen (nicht installierbar)
+        if: success() && inputs.target == 'device'
+        uses: actions/upload-artifact@v4
+        with:
+          name: wer-muss-ios-unsigned
+          path: build/ios/iphoneos/Runner.app
           retention-days: 7
