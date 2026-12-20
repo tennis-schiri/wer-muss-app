@@ -38,7 +38,9 @@ jobs:
         run: bash scripts/prepare-ios.sh
 
       - name: Dart-Code analysieren
-        run: flutter analyze
+        # Keep errors and warnings fatal; SDK deprecation infos are reported
+        # without blocking the build until the Flutter UI migration is planned.
+        run: flutter analyze --no-fatal-infos
 
       - name: Tests ausführen
         run: flutter test
