@@ -26,3 +26,5 @@ flutter:
     # Revisit when the ads plugin and its transitive dependencies support SwiftPM.
     enable-swift-package-manager: false
   uses-material-design: true
+  assets:
+    - assets/branding/wm04b.png

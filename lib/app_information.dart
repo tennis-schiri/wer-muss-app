@@ -3,8 +3,7 @@ import 'package:flutter/material.dart';
 
 import 'language.dart';
 
-/// Instructions and provisional legal notices in German and English.
-/// Verified operator details are required before store publication.
+/// Instructions and legal information for the internal test version, in DE/EN.
 class AppInformationPage extends StatelessWidget {
   const AppInformationPage({super.key});
 
@@ -70,35 +69,49 @@ class AppInformationPage extends StatelessWidget {
             ]),
             _InfoContent(children: [
               _InfoHeading(tr(context, 'Impressum', 'Legal notice')),
+              _InfoSubheading(tr(context, "Angaben gemäß § 5 DDG", "Provider information (§ 5 DDG)")),
               _InfoParagraph(tr(context,
-                'Anbieter: Michael Wiedeck',
-                'Provider: Michael Wiedeck')),
-              _DraftNotice(tr(context,
-                'Entwurf: Die vollständige ladungsfähige Anschrift und bestätigte Kontaktangaben müssen vor einer Store-Veröffentlichung ergänzt und überprüft werden.',
-                'Draft: A complete legal address and verified contact details must be added and checked before publishing in an app store.')),
+                "Michael Wiedeck\nHauptstr. 129\n15366 Neuenhagen bei Berlin\nDeutschland\nTelefon: +49 (172) 3064328\nE-Mail: michael@wiedeck.de",
+                "Michael Wiedeck\nHauptstr. 129\n15366 Neuenhagen bei Berlin\nGermany\nPhone: +49 (172) 3064328\nEmail: michael@wiedeck.de")),
               _InfoParagraph(tr(context,
-                'Weitere Informationen zum Anbieter: wiedeck.de',
-                'More provider information: wiedeck.de')),
+                "Angebot: Wer muss?! – eine App von JUXILO.\nWebsite: https://juxilo.de",
+                "Service: Wer muss?! – an app by JUXILO.\nWebsite: https://juxilo.de")),
             ]),
             _InfoContent(children: [
-              _InfoHeading(tr(context,
-                'Datenschutzhinweise – Entwurf',
-                'Privacy notice – draft')),
+              _InfoHeading(tr(context, 'Datenschutzhinweise', 'Privacy notice')),
               _InfoParagraph(tr(context,
-                'Verantwortlicher: Michael Wiedeck. Vollständige Kontaktangaben folgen vor Veröffentlichung.',
-                'Data controller: Michael Wiedeck. Complete contact details will be added before publication.')),
+                "Geltungsbereich: native App „Wer muss?!“, interne iOS-Betaversion. Stand: 20. Dezember 2026.",
+                "Scope: native Wer muss?! app, internal iOS beta. Last updated: 20 December 2026.")),
+              _InfoSubheading(tr(context, "1. Verantwortlicher", "1. Controller")),
               _InfoParagraph(tr(context,
-                'Die geplante native App verarbeitet die Positionen der Finger während der Auslosung vorübergehend auf dem Gerät. Nach dem Neustart der Runde werden diese Informationen verworfen.',
-                'The native app temporarily processes finger positions on your device during the selection. This information is discarded when the round is reset.')),
+                "Michael Wiedeck\nHauptstr. 129\n15366 Neuenhagen bei Berlin\nDeutschland\nTelefon: +49 (172) 3064328\nE-Mail: michael@wiedeck.de",
+                "Michael Wiedeck\nHauptstr. 129\n15366 Neuenhagen bei Berlin\nGermany\nPhone: +49 (172) 3064328\nEmail: michael@wiedeck.de")),
+              _InfoSubheading(tr(context, "2. Spielbetrieb und Sprache", "2. Gameplay and language")),
               _InfoParagraph(tr(context,
-                'Eine Registrierung, Werbung, Analyse-Tracking, ein Nutzerkonto und die Übertragung der Spieldaten an eigene Server sind derzeit nicht vorgesehen.',
-                'Registration, advertising, analytics tracking, user accounts and transfer of game data to our own servers are currently not planned.')),
+                "Beim Spiel werden Berührungspunkte (Positionen und temporäre Touch-IDs) im Arbeitsspeicher verarbeitet, um die teilnehmenden Finger darzustellen und eine Person zufällig auszuwählen. Es werden keine Fingerabdrücke erfasst. Nach dem Zurücksetzen der Runde werden die Spielinformationen verworfen. Die App sendet diese Spieldaten nicht an einen JUXILO-Server.",
+                "During gameplay, touch positions and temporary touch IDs are processed in memory to display the participants’ fingers and randomly select one person. No fingerprints are captured. Round information is discarded on reset. The app does not send this gameplay data to a JUXILO server.")),
               _InfoParagraph(tr(context,
-                'Bei einer späteren Veröffentlichung werden gegebenenfalls verwendete Drittanbieter und die tatsächliche Datenverarbeitung erneut geprüft.',
-                'Before publication, any third-party services and actual data processing will be reviewed.')),
-              _DraftNotice(tr(context,
-                'Diese Fassung ist noch keine abschließend geprüfte Datenschutzerklärung für die App-Stores.',
-                'This draft is not a final, reviewed app-store privacy notice.')),
+                "Die gewählte Sprache (DE oder EN) wird lokal in den App-Einstellungen gespeichert, bis sie geändert oder die App-Daten gelöscht werden. Die App benötigt kein eigenes Nutzerkonto. Soweit personenbezogene Daten betroffen sind, dient die Verarbeitung der Bereitstellung des gewünschten Spiels (Art. 6 Abs. 1 lit. b DSGVO).",
+                "The selected language (DE or EN) is stored locally in the app’s settings until changed or the app data is deleted. The app does not require its own user account. Where personal data is involved, processing is necessary to provide the requested game (Article 6(1)(b) GDPR).")),
+              _InfoSubheading(tr(context, "3. Werbung und Drittanbieter", "3. Advertising and third parties")),
+              _InfoParagraph(tr(context,
+                "In dieser internen Betaversion sind Werbung und In-App-Käufe nicht aktiviert. Das Google Mobile Ads SDK und die Google User Messaging Platform sind als Bibliotheken enthalten; der App-Code startet in dieser Version keine Anzeigeninitialisierung oder Anzeigenanfragen. Die App-Messung des Anzeigen-SDK ist bis zur Initialisierung bzw. Anzeigenanforderung verzögert (iOS-Konfiguration).",
+                "Advertising and in-app purchases are not enabled in this internal beta. The Google Mobile Ads SDK and Google User Messaging Platform are bundled libraries; the app code does not initiate ad initialization or ad requests in this version. Ads SDK app measurement is delayed until initialization or an ad request (iOS configuration).")),
+              _InfoParagraph(tr(context,
+                "Google kann bei Nutzung seiner SDKs technische Daten wie IP-Adresse, Gerätekennungen, Leistungs- und Diagnosedaten sowie Interaktionen verarbeiten. Eine eigenständige Datenübertragung der eingebundenen Bibliotheken lässt sich ohne Gerätetest nicht vollständig ausschließen. Informationen von Google: https://policies.google.com/privacy. Vor einer Aktivierung von Werbung werden die Datenschutzhinweise und erforderlichen Einwilligungsfunktionen entsprechend aktualisiert.",
+                "When its SDKs are used, Google may process technical data such as IP addresses, device identifiers, performance and diagnostic data, and interactions. Independent data transmission by these bundled libraries cannot be fully ruled out without device testing. Google’s privacy information: https://policies.google.com/privacy. This notice and the necessary consent controls will be updated before advertising is enabled.")),
+              _InfoSubheading(tr(context, "4. Apple TestFlight", "4. Apple TestFlight")),
+              _InfoParagraph(tr(context,
+                "Bei Nutzung von TestFlight verarbeitet Apple Daten zur Bereitstellung des Betatests. Apple stellt dem App-Anbieter unter anderem Testerinformationen, Nutzungs- und Absturzdaten sowie freiwillig übermitteltes Feedback, gegebenenfalls mit Screenshots, zur Verfügung. Diese Informationen werden zur Fehlerbehebung und Verbesserung der App genutzt (Art. 6 Abs. 1 lit. f DSGVO; berechtigtes Interesse an einer stabilen App) und vom App-Anbieter nur so lange aufbewahrt, wie es für den Test und die Fehlerbehebung erforderlich ist. Apple kann Daten auch außerhalb des EWR verarbeiten; Informationen zu Empfängern, Übermittlungen und Schutzmaßnahmen finden sich in den Datenschutzhinweisen von Apple: https://www.apple.com/legal/privacy/data/en/test-flight/.",
+                "When using TestFlight, Apple processes data to provide beta testing. Apple shares tester information, usage and crash data, and voluntarily submitted feedback, including screenshots where applicable, with the app provider. This information is used to fix issues and improve the app (Article 6(1)(f) GDPR; legitimate interest in a stable app) and retained only as long as needed for testing and troubleshooting. Apple may also process data outside the EEA; information on recipients, transfers and safeguards is available in Apple’s privacy notice: https://www.apple.com/legal/privacy/data/en/test-flight/.")),
+              _InfoSubheading(tr(context, "5. Kontakt", "5. Contact")),
+              _InfoParagraph(tr(context,
+                "Bei Kontaktaufnahme per E-Mail oder Telefon werden die übermittelten Daten zur Bearbeitung der Anfrage verarbeitet (Art. 6 Abs. 1 lit. b oder lit. f DSGVO). Die Daten werden gelöscht, sobald sie dafür nicht mehr benötigt werden, sofern gesetzliche Aufbewahrungspflichten nicht entgegenstehen.",
+                "If you contact us by email or phone, the information you provide is processed to respond to your request (Article 6(1)(b) or (f) GDPR). It is deleted when no longer needed unless statutory retention obligations apply.")),
+              _InfoSubheading(tr(context, "6. Deine Rechte", "6. Your rights")),
+              _InfoParagraph(tr(context,
+                "Du hast nach Maßgabe der DSGVO das Recht auf Auskunft, Berichtigung, Löschung, Einschränkung der Verarbeitung, Datenübertragbarkeit und Widerspruch (Art. 15–21 DSGVO). Bei einer Verarbeitung aufgrund einer Einwilligung kannst du diese jederzeit mit Wirkung für die Zukunft widerrufen. Du kannst dich bei einer Datenschutzaufsichtsbehörde beschweren, insbesondere bei der Landesbeauftragten für den Datenschutz Brandenburg (https://www.lda.brandenburg.de).",
+                "Under the GDPR, you have rights of access, rectification, erasure, restriction of processing, data portability and objection (Articles 15–21 GDPR), subject to the applicable conditions. Where processing is based on consent, you can withdraw it at any time with future effect. You may lodge a complaint with a supervisory authority, particularly the Brandenburg Data Protection Commissioner (https://www.lda.brandenburg.de).")),
             ]),
             _InfoContent(children: [
               _InfoHeading(tr(context, 'Über Wer muss?!', 'About Wer muss?!')),
@@ -106,7 +119,7 @@ class AppInformationPage extends StatelessWidget {
                 'Eine kleine Zufalls-App für die ganz großen Fragen. Finger drauf, Countdown abwarten und schauen, wen es trifft.',
                 'A small random-picker app for big decisions. Place your fingers, wait for the countdown and find out who is chosen.')),
               _InfoParagraph(tr(context,
-                'Version: Prototyp v0.4', 'Version: Prototype v0.4')),
+                'Version: 1.0 – interner Test', 'Version: 1.0 – internal test')),
               const _InfoParagraph('Logo: WM04b'),
             ]),
           ],
@@ -179,22 +192,20 @@ class _InfoParagraph extends StatelessWidget {
   );
 }
 
-class _DraftNotice extends StatelessWidget {
-  const _DraftNotice(this.text);
+class _InfoSubheading extends StatelessWidget {
+  const _InfoSubheading(this.text);
   final String text;
 
   @override
-  Widget build(BuildContext context) => Container(
-    margin: const EdgeInsets.only(bottom: 14),
-    padding: const EdgeInsets.all(12),
-    decoration: BoxDecoration(
-      color: const Color(0xFF3A2D3E),
-      border: Border.all(color: const Color(0xFFFF9288)),
-      borderRadius: BorderRadius.circular(10),
-    ),
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.only(top: 6, bottom: 8),
     child: Text(
       text,
-      style: const TextStyle(fontSize: 13, height: 1.5),
+      style: const TextStyle(
+        fontSize: 16,
+        fontWeight: FontWeight.w800,
+        color: AppInformationPage._accent,
+      ),
     ),
   );
 }
