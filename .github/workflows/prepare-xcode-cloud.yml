@@ -1,0 +1,51 @@
+name: iOS-Projekt einmalig für Xcode Cloud erzeugen
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/prepare-xcode-cloud.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: prepare-xcode-cloud
+  cancel-in-progress: false
+
+jobs:
+  scaffold:
+    if: github.ref == 'refs/heads/main'
+    runs-on: macos-latest
+    timeout-minutes: 30
+    permissions:
+      contents: write
+    steps:
+      - name: Repository laden
+        uses: actions/checkout@v4
+
+      - name: Bewährte Flutter-Version installieren
+        run: |
+          git clone --depth 1 --branch 3.50.3 https://github.com/flutter/flutter.git "$RUNNER_TEMP/flutter"
+          echo "$RUNNER_TEMP/flutter/bin" >> "$GITHUB_PATH"
+
+      - name: Native iOS-Quelldateien erzeugen und prüfen
+        run: bash scripts/prepare-xcode-cloud.sh
+
+      - name: Nur native Quelldateien und Lockfiles speichern
+        run: |
+          set -euo pipefail
+          git add -- ios/ pubspec.lock
+          git update-index --chmod=+x ios/ci_scripts/ci_post_clone.sh
+          git diff --cached --check
+          if git diff --cached --name-only | grep -E '^ios/(Pods/|\.symlinks/|Flutter/ephemeral/|Flutter/Generated\.xcconfig$|Flutter/flutter_export_environment\.sh$)|(^|/)xcuserdata/'; then
+            echo "Generated build/cache files must not be committed."
+            exit 1
+          fi
+          git ls-files --error-unmatch ios/Runner.xcodeproj/project.pbxproj ios/Runner.xcodeproj/xcshareddata/xcschemes/Runner.xcscheme ios/Runner.xcworkspace/contents.xcworkspacedata ios/Podfile ios/Podfile.lock pubspec.lock
+          git diff --cached --stat
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Commit native iOS project with automatic signing for Xcode Cloud"
+          git push origin HEAD:main
