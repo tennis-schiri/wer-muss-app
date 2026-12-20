@@ -375,3 +375,9 @@
 @media(prefers-reduced-motion:reduce){
   .teaser-card,.teaser-phone { transition:none!important; }
 }
+
+/* Gib weiter! – party preview */
+.teaser-card--gib-weiter { --accent:#ffcf77; --halo:#ffcf772b; }
+.teaser-phone-scene--gib-weiter {display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;}
+.teaser-phone-scene--gib-weiter img {width:44px;height:44px;object-fit:contain;}
+.scene-pass-label {background:#ffcf77;color:#24152f;padding:5px 6px;border-radius:6px;font-size:7px;font-weight:950;white-space:nowrap;}
