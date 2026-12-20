@@ -15,8 +15,8 @@ Veröffentlichungsreihenfolge und Konzept für die siebte App „Gib weiter!“:
 - Eigener Startbildschirm mit dem WM04b-Logo und „LOS GEHT’S!“
 - Großflächige Spielfläche mit dynamischen farbigen Kreisen an den Fingerpositionen
 - Mindestens zwei Finger, Auswahl der Countdown-Zeit **3 / 5 / 10 Sekunden**
-- Hinzufügen oder Entfernen eines Fingers setzt den Countdown zurück
-- Zufällig ausgeloster Finger wird groß und deutlich leuchtend markiert
+- Ein zusätzlicher Finger setzt den Countdown zurück; wer während des laufenden Countdowns zuerst abhebt, verliert sofort und wird an seiner letzten Fingerposition markiert. Bei weniger als zwei Fingern gibt es noch keine Niederlage.
+- Bleiben alle Finger liegen, wird ein Finger zufällig ausgelost und groß und deutlich leuchtend markiert
 - Das Ergebnis bleibt bis „NOCHMAL!“ sichtbar
 - Allein testen mit vier simulierten Fingern
 - Info-Bereich mit Anleitung und als Entwurf gekennzeichneten Rechtstexten

@@ -132,7 +132,7 @@ class WelcomeScreen extends StatelessWidget {
                     ),
                     SizedBox(height: 16),
                     Text(
-                      tr(context, 'Finger auflegen. Countdown abwarten.\nDer leuchtende Kreis entscheidet.', 'Place your fingers. Wait for the countdown.\nThe glowing circle decides.'),
+                      tr(context, 'Finger auflegen und drauflassen.\nWer zuerst abhebt, verliert!', 'Place your fingers and keep holding.\nThe first to lift loses!'),
                       textAlign: TextAlign.center,
                       style: TextStyle(
                         color: Color(0xFFC7C3D9),
@@ -241,6 +241,7 @@ class _PickScreenState extends State<PickScreen> {
   DateTime? _startedAt;
   double _remaining = 3;
   int? _winnerId;
+  bool _releasedEarly = false;
   bool _demoMode = false;
   Size _stageSize = const Size(360, 360);
   int _nextColorIndex = 0;
@@ -270,14 +271,7 @@ class _PickScreenState extends State<PickScreen> {
     }
     final elapsed = DateTime.now().difference(_startedAt!);
     if (elapsed >= duration) {
-      final resultIndex = chooseParticipant(_rng, _fingers.length);
-      if (resultIndex == null) return;
-      setState(() {
-        _winnerId = _fingers.keys.elementAt(resultIndex);
-        _remaining = 0;
-      });
-      timer.cancel();
-      HapticFeedback.heavyImpact();
+      _finishDraw();
     } else {
       setState(() =>
           _remaining = (duration - elapsed).inMilliseconds / 1000.0);
@@ -305,8 +299,38 @@ class _PickScreenState extends State<PickScreen> {
     setState(() => _fingers[event.pointer] = _inside(event.localPosition));
   }
 
-  void _pointerEnd(PointerEvent event) {
+  void _finishDraw() {
+    final resultIndex = chooseParticipant(_rng, _fingers.length);
+    if (resultIndex != null) {
+      _finishRound(_fingers.keys.elementAt(resultIndex));
+    }
+  }
+
+  void _finishRound(int selectedId, {bool releasedEarly = false}) {
+    if (_decided || !_fingers.containsKey(selectedId)) return;
+    _ticker?.cancel();
+    _ticker = null;
+    setState(() {
+      _winnerId = selectedId;
+      _releasedEarly = releasedEarly;
+      _startedAt = null;
+      _remaining = 0;
+    });
+    HapticFeedback.heavyImpact();
+  }
+
+  void _pointerUp(PointerUpEvent event) {
     if (_decided || _demoMode || !_fingers.containsKey(event.pointer)) return;
+    if (_startedAt != null && _fingers.length >= 2) {
+      // Honor the actual deadline even if the display ticker hasn't fired.
+      if (DateTime.now().difference(_startedAt!) >= duration) {
+        _finishDraw();
+      } else {
+        // Keep the lifted finger's last position visible until reset.
+        _finishRound(event.pointer, releasedEarly: true);
+      }
+      return;
+    }
     setState(() {
       _fingers.remove(event.pointer);
       _fingerColors.remove(event.pointer);
@@ -314,12 +338,21 @@ class _PickScreenState extends State<PickScreen> {
     });
   }
 
+  void _pointerCancel(PointerCancelEvent event) {
+    if (_decided || _demoMode || !_fingers.containsKey(event.pointer)) return;
+    // A cancellation from the OS is not an intentional release.
+    // Abort the incomplete round rather than assigning a loss.
+    _reset();
+  }
+
   void _reset() {
     _ticker?.cancel();
+    _ticker = null;
     setState(() {
       _fingers.clear();
       _fingerColors.clear();
       _winnerId = null;
+      _releasedEarly = false;
       _demoMode = false;
       _startedAt = null;
       _remaining = _countdownSeconds.toDouble();
@@ -458,8 +491,9 @@ class _PickScreenState extends State<PickScreen> {
                       behavior: HitTestBehavior.opaque,
                       onPointerDown: _pointerDown,
                       onPointerMove: _pointerMove,
-                      onPointerUp: _pointerEnd,
-                      onPointerCancel: _pointerEnd,
+                      key: const ValueKey('play-area'),
+                      onPointerUp: _pointerUp,
+                      onPointerCancel: _pointerCancel,
                       child: Stack(
                         fit: StackFit.expand,
                         children: [
@@ -535,7 +569,9 @@ class _PickScreenState extends State<PickScreen> {
                                 mainAxisSize: MainAxisSize.min,
                                 children: [
                                   if (_decided) ...[
-                                    Text(tr(context, 'DAS LOS HAT ENTSCHIEDEN', 'THE DRAW HAS DECIDED'),
+                                    Text(_releasedEarly
+                                        ? tr(context, 'ZU FRÜH LOSGELASSEN', 'RELEASED TOO SOON')
+                                        : tr(context, 'DAS LOS HAT ENTSCHIEDEN', 'THE DRAW HAS DECIDED'),
                                         style: TextStyle(
                                             fontSize: 10,
                                             color: lavender,
@@ -551,7 +587,9 @@ class _PickScreenState extends State<PickScreen> {
                                           letterSpacing: -2.0,
                                         )),
                                     const SizedBox(height: 7),
-                                    Text(tr(context, 'Der leuchtende Kreis zeigt, wer dran ist.', 'The glowing circle marks the chosen person.'),
+                                    Text(_releasedEarly
+                                        ? tr(context, 'Finger abgehoben – automatisch verloren!', 'Finger lifted – automatic loss!')
+                                        : tr(context, 'Der leuchtende Kreis zeigt, wer dran ist.', 'The glowing circle marks the chosen person.'),
                                         textAlign: TextAlign.center,
                                         style: TextStyle(
                                             color: Color(0xFFC1BFD5),
@@ -601,7 +639,7 @@ class _PickScreenState extends State<PickScreen> {
                                 _decided
                                     ? tr(context, 'Der hell markierte Finger muss! Sichtbar bis „Nochmal!“.', 'The highlighted finger is it! Visible until “Again!”.')
                                     : hasCountdown
-                                        ? tr(context, 'Finger drauflassen, sonst beginnt die Zeit neu.', 'Keep holding, or the countdown restarts.')
+                                        ? tr(context, 'Wer zuerst abhebt, verliert sofort.', 'The first to lift a finger loses immediately.')
                                         : tr(context, 'Jede Person legt einen Finger auf die Fläche.', 'Everyone places one finger on the screen.'),
                                 textAlign: TextAlign.center,
                                 style: const TextStyle(
@@ -614,6 +652,7 @@ class _PickScreenState extends State<PickScreen> {
                           // behind the centered results card or other fingers.
                           if (_winnerId != null && _fingers.containsKey(_winnerId))
                             Positioned(
+                              key: ValueKey('selected-finger-$_winnerId'),
                               left: _fingers[_winnerId]!.dx - 66,
                               top: _fingers[_winnerId]!.dy - 66,
                               child: IgnorePointer(
@@ -626,7 +665,9 @@ class _PickScreenState extends State<PickScreen> {
                                     color: (_fingerColors[_winnerId] ?? paleYellow)
                                         .withValues(alpha: .88),
                                     shape: BoxShape.circle,
-                                    border: Border.all(color: Colors.white, width: 7),
+                                    border: Border.all(
+                                        color: _releasedEarly ? salmon : Colors.white,
+                                        width: 7),
                                     boxShadow: [
                                       const BoxShadow(
                                         color: paleYellow,
