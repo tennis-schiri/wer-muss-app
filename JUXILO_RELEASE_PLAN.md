@@ -14,6 +14,17 @@ Priorität **P1 / erster Store-Release**.
 
 **Status:** Veröffentlichung priorisiert; noch nicht als veröffentlicht oder store-fertig bestätigt.
 
+### Apple-Vorbereitung – 20.12.2026
+
+- App Store Connect: **Wer muss?!**, iOS 1.0, Status „Prepare for Submission“.
+- Registrierte Bundle-ID: `de.juxilo.wermuss`; Apple-App-ID: `6849894337`; SKU: `JUXILO-WER-MUSS-IOS`.
+- Deutsche und englische (US) Store-Beschreibung, Werbetext, Keywords und Review-Hinweise angelegt; Login ist nicht erforderlich.
+- Vorbereitung der nativen iOS-Projektdateien auf dem Mac: `bash scripts/prepare-ios.sh` (im Repository). Die Bundle-ID wird für Runner und RunnerTests gesetzt; AdMob bleibt bei der Entwicklungskonfiguration.
+- GitHub Actions „iPhone-Build prüfen (manuell)“ bietet einen **unsignierten** Geräte-Build oder Simulator-Build. Kein App-Store-Upload aus diesem Workflow.
+- Offen: signierter Build (Xcode/Apple-Team bzw. eigener Upload-Workflow), Geräteabnahme, finaler App-Icon, Screenshots, Support/Datenschutz, Altersfreigabe, Monetarisierung bzw. In-App-Kauf und tatsächliche Einreichung. Keine Veröffentlichung erfolgt.
+
+[App Store Connect](https://appstoreconnect.apple.com/apps/6849894337/distribution)
+
 ## 2. Punktlandung! – als zweite App
 
 Priorität **P2 / nach Wer muss?!**.
