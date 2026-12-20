@@ -1,6 +1,11 @@
 name: iPhone-Build prüfen (manuell)
 
 on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/ios-check.yml'
+      - 'scripts/prepare-ios.sh'
   workflow_dispatch:
     inputs:
       target:
@@ -39,7 +44,7 @@ jobs:
         run: flutter test
 
       - name: iPhone-Geräteversion (unsigniert) bauen
-        if: inputs.target == 'device'
+        if: github.event_name == 'push' || inputs.target == 'device'
         run: flutter build ios --release --no-codesign --build-name=1.0 --build-number="$GITHUB_RUN_NUMBER"
 
       - name: iPhone-Simulator-Version bauen
@@ -55,7 +60,7 @@ jobs:
           retention-days: 7
 
       - name: Geräte-Build für Prüfungen bereitstellen (nicht installierbar)
-        if: success() && inputs.target == 'device'
+        if: success() && (github.event_name == 'push' || inputs.target == 'device')
         uses: actions/upload-artifact@v4
         with:
           name: wer-muss-ios-unsigned
