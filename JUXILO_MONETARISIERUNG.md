@@ -36,29 +36,31 @@
 
 ## Monetarisierungsfreigabe der zwei iOS-Apps – 21.12.2026
 
-**Stand:** AdMob-App- und Produktions-Banner-IDs sind in beiden nativen iOS-Projekten hinterlegt. Die Produktanlage in App Store Connect sowie die gemeinsame EU-Mitteilung sind laut Betreiber erfolgt; der Live-Status in beiden Konsolen ist noch zu bestätigen. TestFlight fordert ausschließlich Googles Testbanner an, auch bei hinterlegter Produktions-ID.
+**Stand:** AdMob-App- und Produktions-Banner-IDs sind in beiden nativen iOS-Projekten hinterlegt. Die AdMob-IDs und Kaufprodukte wurden am 21.12.2026 direkt in den Konsolen bestätigt. AdMob-Konto genehmigt; Apple Paid Apps Agreement aktiv. Die gemeinsame EU-Mitteilung war bereits dokumentiert, konnte aber in der aktuellen AdMob-Oberfläche nicht erneut geprüft werden. TestFlight fordert ausschließlich Googles Testbanner an, auch bei hinterlegter Produktions-ID.
 
 | App | Apple-App-ID | In-App-Kauf (nicht verbrauchbar) | AdMob-App-ID | AdMob-Banner-ID (Produktion, nicht aktiv) |
 | --- | --- | --- | --- | --- |
 | Wer muss?! | 6849894337 | `de.juxilo.wermuss.removeads` | `ca-app-pub-7527767832465400~6516686624` | `ca-app-pub-7527767832465400/6570500827` |
 | Punktlandung! | 6850179278 | `de.juxilo.punktlandung.removeads` | `ca-app-pub-7527767832465400~1473925112` | `ca-app-pub-7527767832465400/7791921455` |
 
-**Einmalig 1,99 € pro App (Deutschland), laut bisheriger Produktentscheidung.** Keine Abos. StoreKit liefert den lokalisierten Preis. Produktname DE: „Werbung entfernen“; Beschreibung: „Entferne dauerhaft alle Werbeanzeigen.“ EN: “Remove Ads”; “Permanently remove all ads.”
+**Einmalig 1,99 € pro App (Deutschland), in der aktuellen Preisübersicht beider Kaufprodukte bestätigt.** Keine Abos. StoreKit liefert den lokalisierten Preis. Produktname DE: „Werbung entfernen“; Beschreibung: „Entferne dauerhaft alle Werbeanzeigen.“ EN: “Remove Ads”; “Permanently remove all ads.”
 
 ### AdMob bis zur Veröffentlichung vorbereiten
 
 - [x] Getrennte App-/Banner-IDs im iOS-Projekt; ausschließlich Test-ID für die Beta.
-- [x] `site/app-ads.txt` für das gemeinsame Publisher-Konto `pub-7527767832465400` angelegt; automatischer Website-Deploy veröffentlicht die Datei unter https://juxilo.de/app-ads.txt. Live-Erreichbarkeit, exakte Übereinstimmung mit dem persönlichen AdMob-Snippet und AdMob-Status anschließend kontrollieren.
-- [ ] In AdMob für beide iOS-Apps die App-ID, den Banner-Anzeigenblock, die EU-Mitteilung (DE/EN mit Ablehnung) und etwaige Kontohinweise überprüfen. Keine zusätzlichen App-Einträge oder Banner duplizieren.
+- [x] `site/app-ads.txt` für das gemeinsame Publisher-Konto `pub-7527767832465400` angelegt; Website-Deploy vom 21.12.2026 ([Run 50830329733](https://github.com/tennis-schiri/wer-muss-app/actions/runs/50830329733)) erfolgreich, inkl. Übertragung der Datei nach https://juxilo.de/app-ads.txt. Inhalt stimmt exakt mit dem persönlichen AdMob-Snippet überein. Direkte HTTP-Erreichbarkeit konnte nicht unabhängig bestätigt werden; AdMob hat noch keine app-ads.txt-Anfragen erfasst.
+- [x] AdMob-Konto genehmigt; App-ID und jeweils ein aktiver Banner-Anzeigenblock pro iOS-App direkt bestätigt. Beide Apps: Überprüfung nötig, Anzeigenbereitstellung begrenzt, Shop hinzufügen. Keine Duplikate angelegt.
+- [ ] EU-Mitteilung (DE/EN mit Ablehnung) erneut im Dashboard kontrollieren und UMP auf dem iPhone testen; die Datenschutz-Oberfläche blieb beim erneuten Aufruf leer.
 - [ ] Nach erfolgreicher Geräteprüfung das Bannerlayout / die adaptive Größe abnehmen und Produktionsanzeigen ausdrücklich freigeben. Die aktuelle Beta bleibt unverändert.
 - [ ] Nach der App-Store-Veröffentlichung die jeweiligen öffentlichen Store-Einträge in AdMob verknüpfen, `app-ads.txt` verifizieren und App-Readiness-Prüfung abwarten.
 
 ### App Store Connect: Werbefrei
 
 - [x] StoreKit-2-Berechtigung, Kauf, Wiederherstellung und dynamischer Preis im Code beider Apps.
-- [ ] Produkte in [Wer muss?!](https://appstoreconnect.apple.com/apps/6849894337/distribution) und [Punktlandung!](https://appstoreconnect.apple.com/apps/6850179278/distribution) auf korrekte IDs, nicht verbrauchbaren Typ, Preis, Lokalisierungen, Verfügbarkeit und aktive Verträge prüfen. Bestehende Produkte nicht neu anlegen.
+- [x] Produkte in [Wer muss?!](https://appstoreconnect.apple.com/apps/6849894337/distribution/iaps/6850234872) und [Punktlandung!](https://appstoreconnect.apple.com/apps/6850179278/distribution/iaps/6850237249) direkt geprüft: korrekte IDs, nicht verbrauchbarer Typ, 1,99 € (DE), DE/EN-Lokalisierungen, Verfügbarkeit in allen 175 Store-Regionen (unverändert), Status Prepare for Submission; Apple Paid Apps Agreement aktiv. Bestehende Produkte nicht neu angelegt.
 - [ ] TestFlight: Werbefrei-Dialog in jeder App öffnen, Preis und Sandbox-Kauf testen. Je App einen echten Screenshot des Kaufdialogs (mit Kaufangebot) für App Review sichern.
-- [ ] Je App bei der vorhandenen In-App-Kauf-Konfiguration den Review-Screenshot und Hinweise zur Auffindbarkeit ergänzen. Review-Hinweis (EN): "On the welcome screen, tap Go ad-free. The dialog offers a one-time non-consumable purchase to remove all ads permanently. Restore purchases is available in the same dialog. No account is required to play."
+- [x] Review-Hinweis (EN) in beiden vorhandenen Kaufprodukten gespeichert: “On the welcome screen, tap ‘Go ad-free’ (German: ‘Werbefrei’). The dialog offers a one-time non-consumable purchase to remove ads permanently. The price is supplied by StoreKit. ‘Restore purchases’ is available in the same dialog. No account is required to play.”
+- [ ] Je App den echten Review-Screenshot nach Gerätetest hochladen; beide Screenshot-Felder sind noch leer.
 - [ ] Erst nach den Gerätetests den ersten nicht verbrauchbaren Kauf zusammen mit der jeweiligen neuen App-Version zur Prüfung einreichen. Keine Einreichung/Veröffentlichung jetzt. Vor Produktionsfreigabe Datenschutztexte und App-Store-/AdMob-Datenschutz- und Altersangaben an tatsächliche Einstellungen anpassen.
 
 Referenzen: [AdMob app-ads.txt](https://support.google.com/admob/answer/9363762), [AdMob App-Verifizierung](https://support.google.com/admob/answer/14538460), [Apple IAP-Angaben](https://developer.apple.com/help/app-store-connect/reference/in-app-purchases-and-subscriptions/in-app-purchase-information/), [Apple erste In-App-Kauf-Einreichung](https://developer.apple.com/help/app-store-connect/manage-submissions-to-app-review/submit-an-in-app-purchase).
