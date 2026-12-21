@@ -30,7 +30,8 @@ void main() {
     await tester.ensureVisible(info);
     await tester.tap(info);
     await tester.pumpAndSettle();
-    expect(find.text('Anleitung & Infos'), findsOneWidget);
+    expect(find.text('Punktlandung! – Infos'), findsOneWidget);
+    expect(find.byKey(const Key('info-instructions')), findsOneWidget);
     await tester.tap(find.byKey(const Key('info-back')));
     await tester.pumpAndSettle();
     appLanguage.value = 'en';
@@ -38,6 +39,57 @@ void main() {
     expect(find.text('LET’S GO!'), findsOneWidget);
     expect(tester.takeException(), isNull);
     appLanguage.value = 'de';
+  });
+
+  testWidgets('information has four sibling-style tabs and supports DE/EN', (tester) async {
+    addTearDown(() {
+      tester.binding.setSurfaceSize(null);
+      appLanguage.value = 'de';
+    });
+    appLanguage.value = 'de';
+    await tester.binding.setSurfaceSize(const Size(320, 568));
+    await tester.pumpWidget(const PunktlandungApp());
+    await tester.tap(find.byKey(const Key('home-info')));
+    await tester.pumpAndSettle();
+    expect(find.text('So funktioniert’s'), findsOneWidget);
+    expect(find.textContaining('0,1–999,9 Sekunden'), findsOneWidget);
+
+    Future<void> openTab(String name) async {
+      final tab = find.byKey(Key('info-$name'));
+      await tester.ensureVisible(tab);
+      await tester.pumpAndSettle();
+      await tester.tap(tab);
+      await tester.pumpAndSettle();
+    }
+
+    await openTab('legal');
+    expect(find.textContaining('Angebot: Punktlandung!'), findsOneWidget);
+    await openTab('privacy');
+    expect(find.text('Datenschutzhinweise'), findsOneWidget);
+    expect(find.textContaining('Bestwerte (Abweichungen'), findsOneWidget);
+    await openTab('about');
+    expect(find.text('Über Punktlandung!'), findsOneWidget);
+    expect(find.textContaining('Version: 1.0.0'), findsOneWidget);
+
+    await tester.tap(find.text('EN'));
+    await tester.pumpAndSettle();
+    expect(find.text('About Punktlandung!'), findsOneWidget);
+    expect(find.text('How to play'), findsOneWidget);
+    expect(find.text('Legal notice'), findsOneWidget);
+    expect(find.text('Privacy'), findsOneWidget);
+    expect(find.text('About'), findsOneWidget);
+    await openTab('instructions');
+    expect(find.text('How it works'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+    await tester.tap(find.byKey(const Key('info-back')));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.byKey(const Key('play')));
+    await tester.tap(find.byKey(const Key('play')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('game-info')));
+    await tester.pumpAndSettle();
+    expect(find.text('How it works'), findsOneWidget);
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('native press/release, random next-round lock and language', (tester) async {
