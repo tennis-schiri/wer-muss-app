@@ -95,13 +95,17 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('native press/release, random next-round lock and language', (tester) async {
+  testWidgets('original hold/release, random next-round lock and language', (tester) async {
     appLanguage.value = 'de';
     await tester.pumpWidget(const PunktlandungApp());
     await tester.ensureVisible(find.byKey(const Key('play')));
     await tester.tap(find.byKey(const Key('play')));
     await tester.pumpAndSettle();
     expect(find.text('10,0 s'), findsOneWidget);
+    final holdMode = find.byKey(const Key('mode-hold'));
+    await tester.ensureVisible(holdMode);
+    await tester.tap(holdMode);
+    await tester.pumpAndSettle();
     final hold = find.byKey(const Key('hold'));
     await tester.ensureVisible(hold);
     final gesture = await tester.startGesture(tester.getCenter(hold));
@@ -133,4 +137,75 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Your target'), findsOneWidget);
   });
+  testWidgets('start/stop is default, stops on second tap and counts early stop',
+      (tester) async {
+    addTearDown(() {
+      tester.binding.setSurfaceSize(null);
+      appLanguage.value = 'de';
+    });
+    appLanguage.value = 'de';
+    await tester.binding.setSurfaceSize(const Size(320, 568));
+    await tester.pumpWidget(const PunktlandungApp());
+    await tester.ensureVisible(find.byKey(const Key('play')));
+    await tester.tap(find.byKey(const Key('play')));
+    await tester.pumpAndSettle();
+
+    final tapMode = find.byKey(const Key('mode-tap'));
+    final holdMode = find.byKey(const Key('mode-hold'));
+    expect(tester.widget<ChoiceChip>(tapMode).selected, isTrue);
+    final startStop = find.byKey(const Key('start-stop'));
+    await tester.ensureVisible(startStop);
+    await tester.pumpAndSettle();
+    expect(find.text('START'), findsOneWidget);
+
+    await tester.tap(startStop);
+    await tester.pump();
+    expect(find.text('STOPP'), findsOneWidget);
+    expect(tester.widget<ChoiceChip>(holdMode).onSelected, isNull);
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(find.text('STOPP'), findsOneWidget);
+    await tester.tap(startStop);
+    await tester.pumpAndSettle();
+    expect(find.text('START'), findsOneWidget);
+    expect(find.text('VERLOREN'), findsNothing);
+    final difference = find.byKey(const Key('difference-metric'));
+    await tester.ensureVisible(difference);
+    await tester.pumpAndSettle();
+    expect(find.descendant(of: difference, matching: find.textContaining('−')),
+        findsOneWidget);
+    expect(tester.takeException(), isNull);
+
+    await tester.ensureVisible(holdMode);
+    await tester.tap(holdMode);
+    await tester.pumpAndSettle();
+    final hold = find.byKey(const Key('hold'));
+    await tester.ensureVisible(hold);
+    await tester.pumpAndSettle();
+    expect(find.text('FINGER AUFLEGEN & HALTEN'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+
+    await tester.ensureVisible(tapMode);
+    await tester.tap(tapMode);
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.byKey(const Key('random')));
+    await tester.tap(find.byKey(const Key('random')));
+    await tester.pumpAndSettle();
+    final display = find.byKey(const Key('target-display'));
+    final targetBefore = tester.widget<Text>(display).data;
+    await tester.ensureVisible(startStop);
+    await tester.pumpAndSettle();
+    await tester.tap(startStop);
+    await tester.pump();
+    await tester.tap(startStop);
+    await tester.pumpAndSettle();
+    expect(find.text('RUNDE BEENDET'), findsOneWidget);
+    expect(tester.widget<Text>(display).data, targetBefore);
+    final next = find.byKey(const Key('next-random'));
+    await tester.ensureVisible(next);
+    await tester.tap(next);
+    await tester.pumpAndSettle();
+    expect(tester.widget<Text>(display).data, isNot(targetBefore));
+    expect(tester.takeException(), isNull);
+  });
+
 }

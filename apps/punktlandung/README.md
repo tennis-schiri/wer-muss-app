@@ -3,10 +3,10 @@ Eigenständige native Flutter-App im gemeinsamen JUXILO-Repository. Version 1.0.
 
 ## Entwicklung
 - Presets 5/10/15 s; eigene Zeit 0,1–999,9 s mit einer Nachkommastelle; Zufall 3,0–15,0 s, vorher sichtbar.
-- Finger auflegen startet; Loslassen stoppt. Zu früh oder abgebrochen = verloren, kein Bestwert. Stoppuhr statt Tick-Zähler; Bestwerte je Zielzeit sowie eigener Zufallsrekord.
+- Zwei Spielmodi: **Start & Stopp** (Standard) – erster Tipp startet, zweiter Tipp stoppt; Abweichung negativ bei zu früh, positiv bei zu spät, Anzeige in Tausendstelsekunden. **Halten & Loslassen** – bisherige Mechanik mit Niederlage bei vorzeitigem Loslassen. Abbruch in beiden Modi ohne Bestwert. Stoppuhr statt Tick-Zähler; Bestwerte je Spielmodus und Zielzeit sowie getrennte Zufallsrekorde. Vorhandene Halte-Bestwerte bleiben erhalten.
 - Blindmodus, DE/EN (Gerätesprache + gespeicherte Wahl), lokal gespeicherte Bestwerte.
 - Startbildschirm mit dem freigegebenen PL05-Icon. Das iOS-Icon ist vorläufig aus dem vorhandenen 320×320-Web-Asset auf 1024×1024 exportiert; vor öffentlichem Release durch hochauflösende Originaldatei ersetzen.
-- Interne iOS-Beta mit Google-Testbanner auf dem Startbildschirm, UMP-Einwilligung und StoreKit-2-Kauf/Wiederherstellung (keine Produktionsanzeigen, keine Anzeigen auf der Haltefläche).
+- Interne iOS-Beta mit Google-Testbanner auf dem Startbildschirm, UMP-Einwilligung und StoreKit-2-Kauf/Wiederherstellung (keine Produktionsanzeigen, keine Anzeigen auf der Spielfläche).
 
 ## Monetarisierung (interne iOS-Beta)
 - AdMob-App-ID: `ca-app-pub-7527767832465400~1473925112`; Produktions-Banner-ID `ca-app-pub-7527767832465400/7791921455` ist reserviert, nicht aktiv.
@@ -31,7 +31,7 @@ Eigenständige native Flutter-App im gemeinsamen JUXILO-Repository. Version 1.0.
 
 ## Vor TestFlight / Release
 1. Erster signierter GitHub-Upload und interne TestFlight-Gruppe verifiziert. Einladung annehmen und Build auf einem echten iPhone installieren.
-2. Echte Gerätetests: Halten und Loslassen inkl. seitlichem Rutschen, zweitem Finger, Abbruch (Anruf, Sperren, Hintergrund), Blindmodus, kleine Bildschirme, Querformat und eigene Zielzeit. Nach Neustart Bestwerte prüfen.
+2. Echte Gerätetests: Start & Stopp mit zu frühen und zu späten Stopps, Halten & Loslassen inkl. seitlichem Rutschen und zweitem Finger, Abbruch (Anruf, Sperren, Hintergrund), Blindmodus in beiden Modi, kleine Bildschirme, Querformat und eigene Zielzeit. Nach Neustart getrennte Bestwerte prüfen.
 3. Hochauflösenden Original-Icon/Screenshots, Datenschutz/Support, Altersfreigabe und Store-Review abschließen.
 4. Einwilligung und Werbefrei-Kauf auf echtem Gerät testen; Produktionsanzeigen erst gemäß JUXILO-Monetarisierungsplan freigeben.
 5. Veröffentlichungsreihenfolge bleibt Wer muss?!, Punktlandung!, Gib weiter!.

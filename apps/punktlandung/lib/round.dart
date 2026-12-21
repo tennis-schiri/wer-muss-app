@@ -2,6 +2,9 @@ import 'dart:math';
 
 enum TargetMode { preset, custom, random }
 
+/// Separate mechanics; the original hold mode keeps its existing records.
+enum PlayMode { tap, hold }
+
 /// A target is stored in integer tenths; time is measured in microseconds.
 int? parseTarget(String input) {
   final text = input.trim();
@@ -20,19 +23,31 @@ int nextRandomTarget(Random random, int previous) {
 }
 
 class RoundResult {
-  const RoundResult(this.targetTenths, this.elapsedMicros, {this.cancelled = false});
+  const RoundResult(this.targetTenths, this.elapsedMicros, {
+    this.cancelled = false,
+    this.playMode = PlayMode.hold,
+  });
   final int targetTenths;
   final int elapsedMicros;
   final bool cancelled;
-  bool get lost => cancelled || elapsedMicros < targetTenths * 100000;
+  final PlayMode playMode;
+  bool get lost => cancelled ||
+      (playMode == PlayMode.hold && elapsedMicros < targetTenths * 100000);
+
+  /// Signed difference: negative means too early, positive means too late.
   int? get differenceMicros => lost ? null : elapsedMicros - targetTenths * 100000;
+  int? get deviationMicros => differenceMicros?.abs();
 }
 
-String recordKey(TargetMode mode, int targetTenths) =>
-    mode == TargetMode.random ? 'pl_best_random' : 'pl_best_$targetTenths';
+String recordKey(TargetMode mode, int targetTenths, {
+  PlayMode playMode = PlayMode.hold,
+}) {
+  final prefix = playMode == PlayMode.tap ? 'pl_best_tap_' : 'pl_best_';
+  return mode == TargetMode.random ? '${prefix}random' : '$prefix$targetTenths';
+}
 
 int? improvedRecord(int? old, RoundResult result) {
-  final difference = result.differenceMicros;
+  final difference = result.deviationMicros;
   if (difference == null) return old;
   return old == null || difference < old ? difference : old;
 }

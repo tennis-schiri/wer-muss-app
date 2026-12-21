@@ -136,8 +136,8 @@ class HomePage extends StatelessWidget {
                       const SizedBox(height: 8),
                       Text(
                         tr(context,
-                            'Eine Zielzeit. Ein Finger.\nWie gut ist dein Zeitgefühl?',
-                            'One target time. One finger.\nHow good is your sense of time?'),
+                            'Eine Zielzeit. Zwei Spielmodi.\nWie gut ist dein Zeitgefühl?',
+                            'One target time. Two game modes.\nHow good is your sense of time?'),
                         textAlign: TextAlign.center,
                         style: const TextStyle(
                           color: Color(0xFFCDC9E0),
@@ -185,8 +185,8 @@ class HomePage extends StatelessWidget {
                             const SizedBox(height: 16),
                             Text(
                               tr(context,
-                                  'Finger halten, zur Zielzeit loslassen.\nZu früh losgelassen? Verloren!',
-                                  'Hold, then release at the target time.\nReleased too early? You lose!'),
+                                  'Tippe zum Starten und Stoppen.\nOder halte und lass genau richtig los.',
+                                  'Tap to start and stop.\nOr hold and release at the right moment.'),
                               textAlign: TextAlign.center,
                               style: const TextStyle(
                                 color: Color(0xFFC7C3D9),
@@ -303,7 +303,8 @@ class _GamePageState extends State<GamePage> with WidgetsBindingObserver {
   RoundResult? _result;
   bool _blind = false;
   bool _needsRandom = false;
-  bool get _running => _pointer != null;
+  PlayMode _playMode = PlayMode.tap;
+  bool _running = false;
 
   @override
   void initState() {
@@ -345,15 +346,43 @@ class _GamePageState extends State<GamePage> with WidgetsBindingObserver {
 
   void _newRandom() => _select(TargetMode.random, nextRandomTarget(_random, _lastTarget));
 
+  void _selectPlayMode(PlayMode mode) {
+    if (_running || _playMode == mode) return;
+    setState(() {
+      _playMode = mode;
+      _result = null;
+      if (_needsRandom) {
+        _target = nextRandomTarget(_random, _lastTarget);
+        _lastTarget = _target!;
+        _needsRandom = false;
+      }
+    });
+  }
+
+  void _toggleTap() {
+    if (_playMode != PlayMode.tap) return;
+    if (_running) {
+      _finish();
+    } else {
+      _startRound();
+    }
+  }
+
   void _begin(PointerDownEvent event) {
+    if (_playMode != PlayMode.hold) return;
+    _startRound(pointer: event.pointer);
+  }
+
+  void _startRound({int? pointer}) {
     if (_running || _needsRandom || _target == null) return;
-    // The timer is established at the actual pointer down, not on a tap callback.
+    // Tap mode measures between completed taps; hold mode starts on pointer down.
     _watch
       ..reset()
       ..start();
     FocusScope.of(context).unfocus();
     setState(() {
-      _pointer = event.pointer;
+      _running = true;
+      _pointer = pointer;
       _result = null;
     });
     unawaited(HapticFeedback.selectionClick());
@@ -363,7 +392,9 @@ class _GamePageState extends State<GamePage> with WidgetsBindingObserver {
   }
 
   void _end(PointerEvent event, {bool cancelled = false}) {
-    if (event.pointer == _pointer) _finish(cancelled: cancelled);
+    if (_playMode == PlayMode.hold && event.pointer == _pointer) {
+      _finish(cancelled: cancelled);
+    }
   }
 
   void _finish({bool cancelled = false}) {
@@ -372,11 +403,13 @@ class _GamePageState extends State<GamePage> with WidgetsBindingObserver {
     _timer?.cancel();
     _timer = null;
     final target = _target!;
-    final result = RoundResult(target, _watch.elapsedMicroseconds, cancelled: cancelled);
-    final key = recordKey(_mode, target);
+    final result = RoundResult(target, _watch.elapsedMicroseconds,
+        cancelled: cancelled, playMode: _playMode);
+    final key = recordKey(_mode, target, playMode: _playMode);
     final previous = _records[key];
     final best = improvedRecord(previous, result);
     setState(() {
+      _running = false;
       _pointer = null;
       _result = result;
       _needsRandom = _mode == TargetMode.random;
@@ -405,28 +438,60 @@ class _GamePageState extends State<GamePage> with WidgetsBindingObserver {
   String get _status {
     final result = _result;
     if (_target == null) return tr(context, 'Gültige Zielzeit eingeben.', 'Enter a valid target time.');
-    if (_running) return tr(context, 'Finger halten! Nicht zu früh loslassen.',
-        'Keep holding! Don’t release too early.');
-    if (result == null) return tr(context, 'Auflegen, halten und zur Zielzeit loslassen.',
-        'Press, hold and release at the target time.');
+    if (_running) return _playMode == PlayMode.tap
+        ? tr(context, 'Tippe zur Zielzeit auf STOPP.', 'Tap STOP at the target time.')
+        : tr(context, 'Finger halten! Nicht zu früh loslassen.',
+            'Keep holding! Don’t release too early.');
+    if (result == null) return _playMode == PlayMode.tap
+        ? tr(context, 'Tippe auf START und zur Zielzeit auf STOPP.', 'Tap START, then STOP at the target time.')
+        : tr(context, 'Auflegen, halten und zur Zielzeit loslassen.',
+            'Press, hold and release at the target time.');
     if (result.cancelled) return tr(context, 'Abgebrochen – leider verloren!', 'Interrupted – round lost!');
     if (result.lost) return tr(context, 'Zu früh losgelassen – verloren!', 'Released too early – round lost!');
     final difference = result.differenceMicros!;
-    if (difference < 50000) return tr(context, 'Punktlandung! Perfekt getroffen.', 'Bullseye! Perfect timing.');
-    if (difference < 250000) return tr(context, 'Ganz knapp! Noch eine Runde?', 'So close! Another round?');
+    final deviation = difference.abs();
+    if (deviation < 50000) return tr(context, 'Punktlandung! Perfekt getroffen.', 'Bullseye! Perfect timing.');
+    if (deviation < 250000) return tr(context, 'Ganz knapp! Noch eine Runde?', 'So close! Another round?');
+    if (difference < 0) return tr(context, 'Zu früh! Versuch es noch einmal.', 'Too early! Try again.');
     return tr(context, 'Zu spät! Versuch es noch einmal.', 'Too late! Try again.');
   }
 
   @override
   Widget build(BuildContext context) {
     final target = _target;
-    final record = target == null ? null : _records[recordKey(_mode, target)];
+    final record = target == null ? null : _records[recordKey(_mode, target, playMode: _playMode)];
     final result = _result;
     final disabled = _needsRandom || target == null;
     final clock = _running && _blind ? '••,••' : _decimal(
-        (_running ? _watch.elapsedMicroseconds : result?.elapsedMicros ?? 0) / 1000000, 2);
+        (_running ? _watch.elapsedMicroseconds : result?.elapsedMicros ?? 0) / 1000000,
+        _playMode == PlayMode.tap && result != null ? 3 : 2);
     final fill = _running ? mint : result?.lost == true ? coral : lemon;
     final difference = result?.differenceMicros;
+    final decimals = _playMode == PlayMode.tap ? 3 : 2;
+    final differenceText = difference == null ? '–'
+        : '${difference < 0 ? '−' : difference > 0 ? '+' : ''}${_decimal(difference.abs() / 1000000, decimals)} s';
+    final buttonLabel = _playMode == PlayMode.tap
+        ? (_running ? tr(context, 'STOPP', 'STOP')
+            : _needsRandom ? tr(context, 'RUNDE BEENDET', 'ROUND COMPLETE')
+            : tr(context, 'START', 'START'))
+        : (_running ? tr(context, 'GEDRÜCKT HALTEN …', 'KEEP HOLDING …')
+            : _needsRandom ? tr(context, 'RUNDE BEENDET', 'ROUND COMPLETE')
+            : result != null ? tr(context, 'NOCHMAL HALTEN', 'HOLD AGAIN')
+            : tr(context, 'FINGER AUFLEGEN & HALTEN', 'PRESS & HOLD'));
+    final buttonFace = AnimatedContainer(
+      duration: const Duration(milliseconds: 120),
+      height: 112,
+      alignment: Alignment.center,
+      decoration: BoxDecoration(
+        color: disabled ? panel : fill,
+        borderRadius: BorderRadius.circular(24),
+      ),
+      padding: const EdgeInsets.all(12),
+      child: Text(buttonLabel,
+        textAlign: TextAlign.center,
+        style: TextStyle(fontSize: 20, fontWeight: FontWeight.w900,
+            color: disabled ? lavender : night)),
+    );
     return PopScope(
       canPop: !_running,
       child: Scaffold(
@@ -462,6 +527,27 @@ class _GamePageState extends State<GamePage> with WidgetsBindingObserver {
                 padding: const EdgeInsets.fromLTRB(18, 8, 18, 18),
                 physics: _running ? const NeverScrollableScrollPhysics() : null,
                 children: [
+                  Text(tr(context, 'SPIELMODUS', 'GAME MODE'),
+                      style: const TextStyle(color: lavender, fontWeight: FontWeight.w800)),
+                  const SizedBox(height: 4),
+                  Wrap(
+                    spacing: 7, runSpacing: 4,
+                    children: [
+                      ChoiceChip(
+                        key: const Key('mode-tap'),
+                        label: Text(tr(context, 'Start & Stopp', 'Start & stop')),
+                        selected: _playMode == PlayMode.tap,
+                        onSelected: _running ? null : (_) => _selectPlayMode(PlayMode.tap),
+                      ),
+                      ChoiceChip(
+                        key: const Key('mode-hold'),
+                        label: Text(tr(context, 'Halten & Loslassen', 'Hold & release')),
+                        selected: _playMode == PlayMode.hold,
+                        onSelected: _running ? null : (_) => _selectPlayMode(PlayMode.hold),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 8),
                   Text(tr(context, 'ZIELZEIT', 'TARGET TIME'),
                       style: const TextStyle(color: lavender, fontWeight: FontWeight.w800)),
                   const SizedBox(height: 8),
@@ -542,8 +628,11 @@ class _GamePageState extends State<GamePage> with WidgetsBindingObserver {
                       style: const TextStyle(fontSize: 68, height: 1.15,
                           fontWeight: FontWeight.w900, fontFeatures: [FontFeature.tabularFigures()])),
                   ),
-                  Text(_status, textAlign: TextAlign.center,
-                      style: TextStyle(fontSize: 15, color: result?.lost == true ? coral : Colors.white)),
+                  ConstrainedBox(
+                    constraints: const BoxConstraints(minHeight: 44),
+                    child: Center(child: Text(_status, textAlign: TextAlign.center,
+                        style: TextStyle(fontSize: 15, color: result?.lost == true ? coral : Colors.white))),
+                  ),
                   CheckboxListTile(
                     dense: true,
                     contentPadding: EdgeInsets.zero,
@@ -551,37 +640,30 @@ class _GamePageState extends State<GamePage> with WidgetsBindingObserver {
                     onChanged: _running ? null : (value) => setState(() => _blind = value ?? false),
                     title: Text(tr(context, 'Blindmodus – Uhr verbergen', 'Blind mode – hide the clock')),
                   ),
-                  Semantics(
-                    button: true, enabled: !disabled,
-                    label: tr(context, 'Finger auflegen und halten, zur Zielzeit loslassen',
-                        'Press and hold, release at the target time'),
-                    child: Listener(
-                      key: const Key('hold'),
-                      behavior: HitTestBehavior.opaque,
-                      onPointerDown: _begin,
-                      onPointerUp: (event) => _end(event),
-                      onPointerCancel: (event) => _end(event, cancelled: true),
-                      child: AnimatedContainer(
-                        duration: const Duration(milliseconds: 120),
-                        height: 112,
-                        alignment: Alignment.center,
-                        decoration: BoxDecoration(
-                          color: disabled ? panel : fill,
-                          borderRadius: BorderRadius.circular(24),
-                        ),
-                        padding: const EdgeInsets.all(12),
-                        child: Text(
-                          _running ? tr(context, 'GEDRÜCKT HALTEN …', 'KEEP HOLDING …')
-                            : _needsRandom ? tr(context, 'RUNDE BEENDET', 'ROUND COMPLETE')
-                            : result != null ? tr(context, 'NOCHMAL HALTEN', 'HOLD AGAIN')
-                            : tr(context, 'FINGER AUFLEGEN & HALTEN', 'PRESS & HOLD'),
-                          textAlign: TextAlign.center,
-                          style: TextStyle(fontSize: 20, fontWeight: FontWeight.w900,
-                              color: disabled ? lavender : night),
-                        ),
+                  if (_playMode == PlayMode.tap)
+                    Semantics(
+                      button: true, enabled: !disabled,
+                      child: GestureDetector(
+                        key: const Key('start-stop'),
+                        behavior: HitTestBehavior.opaque,
+                        onTap: disabled ? null : _toggleTap,
+                        child: buttonFace,
+                      ),
+                    )
+                  else
+                    Semantics(
+                      button: true, enabled: !disabled,
+                      label: tr(context, 'Finger auflegen und halten, zur Zielzeit loslassen',
+                          'Press and hold, release at the target time'),
+                      child: Listener(
+                        key: const Key('hold'),
+                        behavior: HitTestBehavior.opaque,
+                        onPointerDown: _begin,
+                        onPointerUp: (event) => _end(event),
+                        onPointerCancel: (event) => _end(event, cancelled: true),
+                        child: buttonFace,
                       ),
                     ),
-                  ),
                   if (_needsRandom) ...[
                     const SizedBox(height: 8),
                     OutlinedButton(
@@ -592,13 +674,13 @@ class _GamePageState extends State<GamePage> with WidgetsBindingObserver {
                   ],
                   const SizedBox(height: 12),
                   Row(children: [
-                    Expanded(child: _Metric(label: tr(context, 'ABWEICHUNG', 'DIFFERENCE'),
+                    Expanded(child: _Metric(key: const Key('difference-metric'), label: tr(context, 'ABWEICHUNG', 'DIFFERENCE'),
                         value: result?.lost == true ? tr(context, 'VERLOREN', 'LOST')
-                          : difference == null ? '–' : '+${_decimal(difference / 1000000, 2)} s',
+                          : differenceText,
                         color: result?.lost == true ? coral : mint)),
                     const SizedBox(width: 8),
                     Expanded(child: _Metric(label: tr(context, 'BESTWERT', 'BEST'),
-                        value: record == null ? '–' : '${_decimal(record / 1000000, 2)} s',
+                        value: record == null ? '–' : '${_decimal(record / 1000000, decimals)} s',
                         color: lavender)),
                   ]),
                 ],
@@ -612,7 +694,7 @@ class _GamePageState extends State<GamePage> with WidgetsBindingObserver {
 }
 
 class _Metric extends StatelessWidget {
-  const _Metric({required this.label, required this.value, required this.color});
+  const _Metric({super.key, required this.label, required this.value, required this.color});
   final String label;
   final String value;
   final Color color;

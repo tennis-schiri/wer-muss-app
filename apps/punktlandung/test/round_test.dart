@@ -16,6 +16,29 @@ void main() {
     expect(const RoundResult(100, 10000000).differenceMicros, 0);
     expect(const RoundResult(100, 10082000).differenceMicros, 82000);
   });
+  test('start/stop scores both early and late stops with signed deviation', () {
+    const early = RoundResult(100, 9750000, playMode: PlayMode.tap);
+    const late = RoundResult(100, 10250000, playMode: PlayMode.tap);
+    const exact = RoundResult(100, 10000000, playMode: PlayMode.tap);
+    expect(early.lost, isFalse);
+    expect(early.differenceMicros, -250000);
+    expect(early.deviationMicros, 250000);
+    expect(late.differenceMicros, 250000);
+    expect(late.deviationMicros, 250000);
+    expect(exact.differenceMicros, 0);
+    expect(improvedRecord(null, early), 250000);
+    expect(improvedRecord(100000, early), 100000);
+    expect(improvedRecord(300000, late), 250000);
+    expect(improvedRecord(300000, exact), 0);
+  });
+  test('interrupted start/stop round has no result or record', () {
+    const interrupted = RoundResult(100, 9700000,
+        cancelled: true, playMode: PlayMode.tap);
+    expect(interrupted.lost, isTrue);
+    expect(interrupted.differenceMicros, isNull);
+    expect(improvedRecord(null, interrupted), isNull);
+    expect(improvedRecord(15000, interrupted), 15000);
+  });
   test('interruption loses even after target and never overwrites a record', () {
     const cancelled = RoundResult(100, 12000000, cancelled: true);
     expect(cancelled.lost, isTrue);
@@ -42,5 +65,13 @@ void main() {
     expect(recordKey(TargetMode.preset, 100), isNot(recordKey(TargetMode.preset, 50)));
     expect(recordKey(TargetMode.random, 30), recordKey(TargetMode.random, 150));
     expect(recordKey(TargetMode.random, 100), isNot(recordKey(TargetMode.preset, 100)));
+  });
+  test('records are isolated by game mode and legacy hold keys are retained', () {
+    expect(recordKey(TargetMode.preset, 100), 'pl_best_100');
+    expect(recordKey(TargetMode.random, 100), 'pl_best_random');
+    expect(recordKey(TargetMode.preset, 100, playMode: PlayMode.tap), 'pl_best_tap_100');
+    expect(recordKey(TargetMode.custom, 100, playMode: PlayMode.tap), 'pl_best_tap_100');
+    expect(recordKey(TargetMode.random, 100, playMode: PlayMode.tap), 'pl_best_tap_random');
+    expect(recordKey(TargetMode.random, 150, playMode: PlayMode.tap), 'pl_best_tap_random');
   });
 }
