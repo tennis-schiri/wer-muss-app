@@ -1,6 +1,6 @@
 # JUXILO – Veröffentlichungsreihenfolge
 
-**Aktualisiert am 19.12.2026.** Veröffentlichung der nativen Apps in dieser Reihenfolge, nicht parallel.
+**Aktualisiert am 21.12.2026.** Veröffentlichung der nativen Apps in dieser Reihenfolge, nicht parallel.
 
 ## 1. Wer muss?! – als erste App zeitnah veröffentlichen
 
@@ -50,7 +50,7 @@ Priorität **P2 / nach Wer muss?!**.
 3. Auf echten Geräten testen, besonders Pointer-/Touch-Abbruch, Berechtigungen, Displaygrößen, Sperrbildschirm, Zehntelsekunden und Blindmodus.
 4. App-Store-/Play-Store-Anforderungen, Monetarisierung und Datenschutz vor Veröffentlichung abschließen.
 
-**Status:** Browser-Demo erweitert; native Punktlandung-App und Store-Veröffentlichung noch nicht bestätigt.
+**Status, 21.12.2026:** Native Flutter-Beta unter `apps/punktlandung/` mit eigenem iOS-Projekt (Bundle-ID `de.juxilo.punktlandung` vorgesehen), separatem macOS-Build-Workflow, DE/EN, lokalen Bestwerten, Testbanner-Option und Store-Textentwürfen angelegt. Build, Apple-Registrierung, signierter Upload, TestFlight, Endgerätetests und Veröffentlichung sind separat zu bestätigen. Original-Icon hochauflösend, Produktionsanzeigen/Einwilligung und Werbefrei-Kauf bleiben offen. Siehe [Punktlandung README](apps/punktlandung/README.md).
 
 ## 3. Gib weiter! – dritte Veröffentlichung (siebtes JUXILO-Produkt)
 

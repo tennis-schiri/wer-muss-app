@@ -1,0 +1,63 @@
+name: Punktlandung! – iOS Build
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'apps/punktlandung/**'
+      - '.github/workflows/punktlandung-ios.yml'
+  workflow_dispatch:
+    inputs:
+      target:
+        description: 'Unsigned device or simulator build'
+        type: choice
+        options: [device, simulator]
+        default: device
+
+permissions:
+  contents: read
+
+concurrency:
+  group: punktlandung-ios-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  ios:
+    runs-on: macos-latest
+    timeout-minutes: 35
+    defaults:
+      run:
+        working-directory: apps/punktlandung
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.50.3'
+          channel: stable
+          cache: true
+      - name: Dependencies
+        run: flutter pub get
+      - name: Analyze
+        run: flutter analyze --no-fatal-infos
+      - name: Unit and widget tests
+        run: flutter test
+      - name: Unsigned device build
+        if: github.event_name == 'push' || inputs.target == 'device'
+        run: flutter build ios --release --no-codesign --build-name=1.0 --build-number="$GITHUB_RUN_NUMBER"
+      - name: Simulator build
+        if: github.event_name == 'workflow_dispatch' && inputs.target == 'simulator'
+        run: flutter build ios --simulator --debug
+      - name: Upload unsigned app
+        if: success() && (github.event_name == 'push' || inputs.target == 'device')
+        uses: actions/upload-artifact@v4
+        with:
+          name: punktlandung-ios-unsigned
+          path: apps/punktlandung/build/ios/iphoneos/Runner.app
+          retention-days: 7
+      - name: Upload simulator app
+        if: success() && github.event_name == 'workflow_dispatch' && inputs.target == 'simulator'
+        uses: actions/upload-artifact@v4
+        with:
+          name: punktlandung-ios-simulator
+          path: apps/punktlandung/build/ios/iphonesimulator/Runner.app
+          retention-days: 7
