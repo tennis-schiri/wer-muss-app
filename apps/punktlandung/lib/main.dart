@@ -66,62 +66,218 @@ class HomePage extends StatelessWidget {
   final SharedPreferences? preferences;
 
   @override
-  Widget build(BuildContext context) => Scaffold(
-        appBar: AppBar(
-          title: const Text('JUXILO', style: TextStyle(fontWeight: FontWeight.w900)),
-          actions: const [LanguageToggle(), SizedBox(width: 14)],
-        ),
-        body: SafeArea(
-          child: Center(
-            child: SingleChildScrollView(
-              padding: const EdgeInsets.all(24),
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: night,
+      body: SafeArea(
+        child: LayoutBuilder(
+          builder: (context, constraints) => SingleChildScrollView(
+            padding: const EdgeInsets.fromLTRB(22, 6, 22, 16),
+            child: Center(
               child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 480),
-                child: Column(
-                  children: [
-                    ClipRRect(
-                      borderRadius: BorderRadius.circular(28),
-                      child: Image.asset('assets/branding/pl05.webp',
-                          width: 154, height: 154),
-                    ),
-                    const SizedBox(height: 24),
-                    const Text('Punktlandung!',
-                        textAlign: TextAlign.center,
-                        style: TextStyle(fontSize: 38, fontWeight: FontWeight.w900,
-                            color: lemon)),
-                    const SizedBox(height: 12),
-                    Text(tr(context, 'Wie gut ist dein Zeitgefühl?',
-                        'How good is your sense of time?'),
-                        textAlign: TextAlign.center,
-                        style: const TextStyle(fontSize: 19, color: lavender)),
-                    const SizedBox(height: 30),
-                    SizedBox(
-                      width: double.infinity,
-                      child: FilledButton(
-                        key: const Key('play'),
-                        style: FilledButton.styleFrom(
-                          minimumSize: const Size.fromHeight(62)),
-                        onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(
-                          builder: (_) => GamePage(preferences: preferences))),
-                        child: Text(tr(context, 'LOS GEHT’S!', 'LET’S PLAY!'),
-                            style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 19)),
+                constraints: BoxConstraints(
+                  maxWidth: 480,
+                  minHeight: max(0.0, constraints.maxHeight - 22),
+                ),
+                child: IntrinsicHeight(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.end,
+                        children: [
+                          const LanguageToggle(),
+                          const SizedBox(width: 8),
+                          IconButton(
+                            key: const Key('home-info'),
+                            tooltip: tr(context, 'Anleitung und Infos',
+                                'Instructions and information'),
+                            onPressed: () => Navigator.of(context).push(
+                              MaterialPageRoute<void>(
+                                builder: (_) => const InfoPage(),
+                              ),
+                            ),
+                            icon: const Icon(Icons.info_outline, color: lemon),
+                          ),
+                        ],
                       ),
-                    ),
-                    const SizedBox(height: 8),
-                    TextButton.icon(
-                      onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(
-                          builder: (_) => const InfoPage())),
-                      icon: const Icon(Icons.info_outline),
-                      label: Text(tr(context, 'Anleitung & Infos', 'How to play & info')),
-                    ),
-                    const StartBanner(),
-                  ],
+                      const Spacer(),
+                      Center(
+                        child: ClipRRect(
+                          borderRadius: BorderRadius.circular(112 * .22),
+                          child: Image.asset(
+                            'assets/branding/pl05.webp',
+                            width: 112,
+                            height: 112,
+                            fit: BoxFit.cover,
+                            filterQuality: FilterQuality.high,
+                            gaplessPlayback: true,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 22),
+                      const FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Text(
+                          'PUNKTLANDUNG!',
+                          key: Key('home-title'),
+                          maxLines: 1,
+                          textAlign: TextAlign.center,
+                          style: TextStyle(
+                            fontSize: 44,
+                            fontWeight: FontWeight.w900,
+                            color: Colors.white,
+                            letterSpacing: -2.2,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                      Text(
+                        tr(context,
+                            'Eine Zielzeit. Ein Finger.\nWie gut ist dein Zeitgefühl?',
+                            'One target time. One finger.\nHow good is your sense of time?'),
+                        textAlign: TextAlign.center,
+                        style: const TextStyle(
+                          color: Color(0xFFCDC9E0),
+                          height: 1.45,
+                          fontSize: 16,
+                        ),
+                      ),
+                      const SizedBox(height: 32),
+                      Container(
+                        width: double.infinity,
+                        padding: const EdgeInsets.symmetric(
+                          vertical: 19, horizontal: 14,
+                        ),
+                        decoration: BoxDecoration(
+                          color: panel,
+                          borderRadius: BorderRadius.circular(24),
+                          border: Border.all(color: const Color(0xFF45435F)),
+                        ),
+                        child: Column(
+                          children: [
+                            const FittedBox(
+                              fit: BoxFit.scaleDown,
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                children: [
+                                  _TimingPreviewRing(
+                                    color: lavender,
+                                    icon: Icons.touch_app_rounded,
+                                  ),
+                                  SizedBox(width: 14),
+                                  _TimingPreviewRing(
+                                    color: lemon,
+                                    icon: Icons.track_changes_rounded,
+                                    selected: true,
+                                  ),
+                                  SizedBox(width: 14),
+                                  _TimingPreviewRing(
+                                    color: mint,
+                                    icon: Icons.timer_outlined,
+                                  ),
+                                ],
+                              ),
+                            ),
+                            const SizedBox(height: 16),
+                            Text(
+                              tr(context,
+                                  'Finger halten, zur Zielzeit loslassen.\nZu früh losgelassen? Verloren!',
+                                  'Hold, then release at the target time.\nReleased too early? You lose!'),
+                              textAlign: TextAlign.center,
+                              style: const TextStyle(
+                                color: Color(0xFFC7C3D9),
+                                fontSize: 13,
+                                height: 1.45,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      const Spacer(),
+                      Text(
+                        tr(context,
+                            '5 / 10 / 15 Sek.  ·  Zufall  ·  Eigene Zeit',
+                            '5 / 10 / 15 sec.  ·  Random  ·  Custom'),
+                        textAlign: TextAlign.center,
+                        style: const TextStyle(
+                          color: Color(0xFFA9A5BF),
+                          fontSize: 12,
+                        ),
+                      ),
+                      const SizedBox(height: 15),
+                      SizedBox(
+                        height: 58,
+                        width: double.infinity,
+                        child: FilledButton(
+                          key: const Key('play'),
+                          onPressed: () => Navigator.of(context).push(
+                            MaterialPageRoute<void>(
+                              builder: (_) => GamePage(preferences: preferences),
+                            ),
+                          ),
+                          style: FilledButton.styleFrom(
+                            backgroundColor: lemon,
+                            foregroundColor: night,
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(18),
+                            ),
+                          ),
+                          child: Text(
+                            tr(context, 'LOS GEHT’S!', 'LET’S GO!'),
+                            style: const TextStyle(
+                              fontSize: 16,
+                              fontWeight: FontWeight.w900,
+                              letterSpacing: .4,
+                            ),
+                          ),
+                        ),
+                      ),
+                      const StartBanner(),
+                    ],
+                  ),
                 ),
               ),
             ),
           ),
         ),
-      );
+      ),
+    );
+  }
+}
+
+class _TimingPreviewRing extends StatelessWidget {
+  const _TimingPreviewRing({
+    required this.color,
+    required this.icon,
+    this.selected = false,
+  });
+
+  final Color color;
+  final IconData icon;
+  final bool selected;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: selected ? 68 : 60,
+      height: selected ? 68 : 60,
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        color: color.withValues(alpha: selected ? .55 : .20),
+        border: Border.all(
+          color: selected ? Colors.white : color,
+          width: selected ? 5 : 3,
+        ),
+        boxShadow: selected
+            ? [BoxShadow(color: color.withValues(alpha: .45), blurRadius: 22)]
+            : [],
+      ),
+      child: Icon(icon, color: selected ? night : color,
+          size: selected ? 34 : 24),
+    );
+  }
 }
 
 class InfoPage extends StatelessWidget {
