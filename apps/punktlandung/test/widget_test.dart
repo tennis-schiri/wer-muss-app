@@ -31,7 +31,7 @@ void main() {
     await tester.tap(info);
     await tester.pumpAndSettle();
     expect(find.text('Anleitung & Infos'), findsOneWidget);
-    await tester.pageBack();
+    await tester.tap(find.byKey(const Key('info-back')));
     await tester.pumpAndSettle();
     appLanguage.value = 'en';
     await tester.pumpAndSettle();

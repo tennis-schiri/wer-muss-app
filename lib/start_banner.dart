@@ -29,6 +29,24 @@ class _StartBannerState extends State<StartBanner> {
   }
 
   @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    // ModalRoute's inherited status changes when the game or a dialog opens.
+    // Do not retain an ad that could refresh underneath another screen.
+    if (!_onWelcome) {
+      _attemptedConsent = false;
+      _attemptedBanner = false;
+      final old = _ad;
+      _ad = null;
+      _loaded = false;
+      if (old != null) {
+        WidgetsBinding.instance.addPostFrameCallback((_) => old.dispose());
+      }
+    }
+    _scheduleSync();
+  }
+
+  @override
   void initState() {
     super.initState();
     _mon.addListener(_changed);
@@ -123,7 +141,7 @@ class _StartBannerState extends State<StartBanner> {
   @override
   Widget build(BuildContext context) {
     _scheduleSync();
-    if (!_mon.supported || !_fits || _mon.owned) {
+    if (!_onWelcome || !_mon.supported || !_fits || _mon.owned) {
       return const SizedBox.shrink();
     }
     final ad = _ad;

@@ -25,7 +25,10 @@
 	<key>CFBundleVersion</key>
 	<string>$(FLUTTER_BUILD_NUMBER)</string>
 	<key>GADApplicationIdentifier</key>
-	<string>ca-app-pub-3940256099942544~1458002511</string>
+	<string>ca-app-pub-7527767832465400~1473925112</string>
+	<!-- Reserved for live advertising after release approval; beta uses test ad units. -->
+	<key>JuxiloProductionBannerID</key>
+	<string>ca-app-pub-7527767832465400/7791921455</string>
 	<key>GADDelayAppMeasurementInit</key>
 	<true/>
 	<!-- Export compliance for the current internal TestFlight beta only.

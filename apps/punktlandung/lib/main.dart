@@ -86,6 +86,7 @@ class HomePage extends StatelessWidget {
                       Row(
                         mainAxisAlignment: MainAxisAlignment.end,
                         children: [
+                          const MonetizationButton(),
                           const LanguageToggle(),
                           const SizedBox(width: 8),
                           IconButton(
@@ -285,7 +286,10 @@ class InfoPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: Text(tr(context, 'Anleitung & Infos', 'How to play & info'))),
+    appBar: AppBar(
+      leading: BackButton(key: const Key('info-back'), onPressed: () => Navigator.of(context).pop()),
+      title: Text(tr(context, 'Anleitung & Infos', 'How to play & info')),
+    ),
     body: SafeArea(
       child: ListView(
         padding: const EdgeInsets.all(22),
@@ -303,6 +307,15 @@ class InfoPage extends StatelessWidget {
           Text(tr(context,
             'JUXILO · Punktlandung! · Version 1.0\nDie Spielmechanik benötigt weder ein Konto noch Internet. Die Zeitmessung dient dem Spiel, nicht offiziellen Messungen.\n\njuxilo.de',
             'JUXILO · Punktlandung! · Version 1.0\nGameplay requires neither an account nor an internet connection. Timing is intended for fun, not official measurements.\n\njuxilo.de')),
+          const SizedBox(height: 24),
+          Text(tr(context, 'Datenschutz und Werbung', 'Privacy and ads'),
+              style: const TextStyle(color: lemon, fontSize: 21, fontWeight: FontWeight.bold)),
+          const SizedBox(height: 8),
+          Text(tr(context,
+            'Sprache und Bestwerte bleiben auf dem Gerät gespeichert. Touch-Ereignisse und Zeitmessung werden nur zur Spieldurchführung verarbeitet. Es gibt kein JUXILO-Nutzerkonto und keine Übertragung von Bestwerten an JUXILO-Server. Die interne Beta verwendet Google AdMob und UMP. Nicht personalisierte Testanzeigen werden nur auf dem Startbildschirm angefragt, wenn die Internetverbindung verfügbar ist, kein Werbefrei-Kauf vorliegt und die erforderlichen Datenschutzeinstellungen geklärt sind. Google kann technische Daten zur Einwilligungsverwaltung, Anzeigenauslieferung, Messung und Sicherheit verarbeiten. Es wird keine ATT-Berechtigung angefordert. Die einmalige Werbefrei-Schaltung und Wiederherstellung erfolgen über Apple StoreKit in der Testumgebung. Weitere Informationen: https://juxilo.de/datenschutz.html',
+            'Language and best scores are stored on your device. Touch events and timing are processed only to play the game. There is no JUXILO account and no transfer of scores to JUXILO servers. The internal beta uses Google AdMob and UMP. Non-personalized test ads are requested only on the welcome screen when online, no ad-free purchase exists and the required privacy settings have been resolved. Google may process technical data for consent management, ad delivery, measurement and security. No ATT permission is requested. The one-time ad-free purchase and restoration use Apple StoreKit in the test environment. More information: https://juxilo.de/datenschutz.html')),
+          const SizedBox(height: 12),
+          const PrivacyOptionsButton(),
         ],
       ),
     ),

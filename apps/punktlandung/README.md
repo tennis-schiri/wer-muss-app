@@ -6,7 +6,13 @@ Eigenständige native Flutter-App im gemeinsamen JUXILO-Repository. Version 1.0.
 - Finger auflegen startet; Loslassen stoppt. Zu früh oder abgebrochen = verloren, kein Bestwert. Stoppuhr statt Tick-Zähler; Bestwerte je Zielzeit sowie eigener Zufallsrekord.
 - Blindmodus, DE/EN (Gerätesprache + gespeicherte Wahl), lokal gespeicherte Bestwerte.
 - Startbildschirm mit dem freigegebenen PL05-Icon. Das iOS-Icon ist vorläufig aus dem vorhandenen 320×320-Web-Asset auf 1024×1024 exportiert; vor öffentlichem Release durch hochauflösende Originaldatei ersetzen.
-- Nur explizit mit `--dart-define=JUXILO_TEST_ADS=true` aktivierbares Debug-Testbanner auf dem Startbildschirm, keine Produktionsanzeigen, keine Anzeigen auf der Haltefläche.
+- Interne iOS-Beta mit Google-Testbanner auf dem Startbildschirm, UMP-Einwilligung und StoreKit-2-Kauf/Wiederherstellung (keine Produktionsanzeigen, keine Anzeigen auf der Haltefläche).
+
+## Monetarisierung (interne iOS-Beta)
+- AdMob-App-ID: `ca-app-pub-7527767832465400~1473925112`; Produktions-Banner-ID `ca-app-pub-7527767832465400/7791921455` ist reserviert, nicht aktiv.
+- Gemeinsame EU-Einwilligung JUXILO für beide iOS-Apps (DE/EN, Ablehnung, EWR/UK/CH) laut Betreiber veröffentlicht. Datenschutz: https://juxilo.de/datenschutz.html.
+- Nicht verbrauchbarer Kauf `de.juxilo.punktlandung.removeads`, Preis Deutschland 1,99 € und DE/EN-Metadaten laut Betreiber in App Store Connect angelegt. StoreKit liefert den lokalisierten Preis; Kauf/Wiederherstellung ausschließlich im Sandbox-TestFlight testen. Review-Screenshot fehlt.
+- Gleiche Gates wie Wer muss?!: Internet, bekannte Kaufberechtigung, UMP-Freigabe; keine Werbung während einer Spielrunde. Test-ID `ca-app-pub-3940256099942544/2934735716`.
 
 ## iOS / CI
 - Bundle ID: `de.juxilo.punktlandung` (bei Apple registriert am 21.12.2026).
@@ -27,7 +33,7 @@ Eigenständige native Flutter-App im gemeinsamen JUXILO-Repository. Version 1.0.
 1. Erster signierter GitHub-Upload und interne TestFlight-Gruppe verifiziert. Einladung annehmen und Build auf einem echten iPhone installieren.
 2. Echte Gerätetests: Halten und Loslassen inkl. seitlichem Rutschen, zweitem Finger, Abbruch (Anruf, Sperren, Hintergrund), Blindmodus, kleine Bildschirme, Querformat und eigene Zielzeit. Nach Neustart Bestwerte prüfen.
 3. Hochauflösenden Original-Icon/Screenshots, Datenschutz/Support, Altersfreigabe und Store-Review abschließen.
-4. Produktionsanzeigen, Einwilligung und einmalig werbefrei schalten (Zielpreis 1,99 €) erst gemäß JUXILO-Monetarisierungsplan fertigstellen/freigeben; aktuell nicht implementiert.
+4. Einwilligung und Werbefrei-Kauf auf echtem Gerät testen; Produktionsanzeigen erst gemäß JUXILO-Monetarisierungsplan freigeben.
 5. Veröffentlichungsreihenfolge bleibt Wer muss?!, Punktlandung!, Gib weiter!.
 
 Store-Texte für DE/EN: [docs/APP_STORE.md](docs/APP_STORE.md).
