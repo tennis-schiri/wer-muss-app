@@ -22,6 +22,7 @@ jobs:
         working-directory: apps/punktlandung
     steps:
       - name: Check signing configuration
+        working-directory: .
         shell: bash
         env:
           ASC_KEY_ID: ${{ secrets.PUNKTLANDUNG_ASC_KEY_ID }}
