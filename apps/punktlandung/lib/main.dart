@@ -509,11 +509,29 @@ class _GamePageState extends State<GamePage> with WidgetsBindingObserver {
                     decoration: BoxDecoration(
                       color: panel, borderRadius: BorderRadius.circular(18),
                       border: Border.all(color: lavender.withValues(alpha: .5))),
-                    child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-                      Text(tr(context, 'Dein Ziel', 'Your target'), style: const TextStyle(color: lavender)),
-                      Text(target == null ? '–' : '${_decimal(target / 10, 1)} s',
-                          key: const Key('target-display'),
-                          style: const TextStyle(fontSize: 25, color: lemon, fontWeight: FontWeight.w900)),
+                    child: Row(children: [
+                      Expanded(
+                        child: Text(
+                          tr(context, 'Dein Ziel', 'Your target'),
+                          style: const TextStyle(color: lavender),
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      Flexible(
+                        flex: 2,
+                        child: Align(
+                          alignment: Alignment.centerRight,
+                          child: FittedBox(
+                            fit: BoxFit.scaleDown,
+                            child: Text(
+                              target == null ? '–' : '${_decimal(target / 10, 1)} s',
+                              key: const Key('target-display'),
+                              maxLines: 1,
+                              style: const TextStyle(fontSize: 25, color: lemon, fontWeight: FontWeight.w900),
+                            ),
+                          ),
+                        ),
+                      ),
                     ]),
                   ),
                   const SizedBox(height: 8),

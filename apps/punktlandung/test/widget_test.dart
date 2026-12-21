@@ -86,6 +86,9 @@ void main() {
     await tester.ensureVisible(find.byKey(const Key('play')));
     await tester.tap(find.byKey(const Key('play')));
     await tester.pumpAndSettle();
+    expect(find.text('Your target'), findsOneWidget);
+    expect(find.text('10.0 s'), findsOneWidget);
+    expect(tester.takeException(), isNull);
     await tester.tap(find.byKey(const Key('game-info')));
     await tester.pumpAndSettle();
     expect(find.text('How it works'), findsOneWidget);
