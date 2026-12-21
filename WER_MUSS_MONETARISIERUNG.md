@@ -17,10 +17,17 @@ App: Wer muss?! (Bundle-ID `de.juxilo.wermuss`).
 
 ## 2. Google AdMob
 
-- iOS-App mit Bundle-ID `de.juxilo.wermuss` hinzufügen; Zielgruppe und Einstufung bestätigen.
-- AdMob-App-ID (mit ~) in `ios/Runner/Info.plist` unter GADApplicationIdentifier einsetzen.
-- Datenschutz und Mitteilungen (Privacy & messaging) → passende EU-Mitteilung erstellen und für diese App veröffentlichen. Ablehnen und Datenschutzoptionen korrekt konfigurieren.
-- Banner-Anzeigenblock anlegen und Produktions-ID (mit /) für spätere Freigabe dokumentieren.
+Die AdMob-Apps und Banner-Anzeigenblöcke wurden am 21.12.2026 angelegt. IDs:
+
+| Plattform | App-ID | Banner-Anzeigenblock (Produktion) |
+| --- | --- | --- |
+| iOS | `ca-app-pub-7527767832465400~6516686624` | `ca-app-pub-7527767832465400/6570500827` |
+| Android | `ca-app-pub-7527767832465400~6942549262` | `ca-app-pub-7527767832465400/9881216567` |
+
+- iOS-App-ID ist in `ios/Runner/Info.plist` unter GADApplicationIdentifier gesetzt; die Produktions-Banner-ID ist unter JuxiloProductionBannerID reserviert und noch nicht aktiv.
+- Android-IDs sind für die spätere native Android-Integration dokumentiert. Ein Android-Projekt/Manifest existiert noch nicht.
+- Zielgruppe und Einstufung bestätigen. Datenschutz und Mitteilungen (Privacy & messaging) → passende EU-Mitteilung für die iOS-App erstellen und veröffentlichen. Android separat bei dessen Integration ergänzen. Deutsch und Englisch, Ablehnen und Datenschutzoptionen korrekt konfigurieren.
+- Datenschutzerklärung: https://juxilo.de/datenschutz.html (App-spezifischer Abschnitt zu Wer muss?!); Live-Upload vor Einrichtung der Mitteilung prüfen.
 - Die interne Beta verwendet ausschließlich Googles iOS-Testbanner-ID `ca-app-pub-3940256099942544/2934735716`. Keine Einnahmen, kein Produktionsverkehr.
 - Ohne echte AdMob-App-ID erscheint online nur eine **lokale Testvorschau**; keine SDK-Initialisierung oder Anzeigenanfrage durch den App-Code.
 - Mit App-ID: UMP-Update, ggf. Einwilligungsformular, canRequestAds, bekannte negative Kaufberechtigung und NWPathMonitor-Verbindung müssen erfolgreich sein. Keine ad-basierten Unterbrechungen auf Spielflächen. Datenschutzoptionen im Info-Tab, sofern UMP sie verlangt.
