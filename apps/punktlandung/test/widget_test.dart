@@ -3,6 +3,12 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:punktlandung/language.dart';
 import 'package:punktlandung/main.dart';
 
+// Center the control inside the scrollable viewport, never beneath the app bar.
+Future<void> reveal(WidgetTester tester, Finder finder) async {
+  await Scrollable.ensureVisible(tester.element(finder), alignment: 0.5);
+  await tester.pumpAndSettle();
+}
+
 void main() {
   testWidgets('welcome matches sibling layout and fits compact phones', (tester) async {
     addTearDown(() => tester.binding.setSurfaceSize(null));
@@ -98,16 +104,16 @@ void main() {
   testWidgets('original hold/release, random next-round lock and language', (tester) async {
     appLanguage.value = 'de';
     await tester.pumpWidget(const PunktlandungApp());
-    await tester.ensureVisible(find.byKey(const Key('play')));
+    await reveal(tester, find.byKey(const Key('play')));
     await tester.tap(find.byKey(const Key('play')));
     await tester.pumpAndSettle();
     expect(find.text('10,0 s'), findsOneWidget);
     final holdMode = find.byKey(const Key('mode-hold'));
-    await tester.ensureVisible(holdMode);
+    await reveal(tester, holdMode);
     await tester.tap(holdMode);
     await tester.pumpAndSettle();
     final hold = find.byKey(const Key('hold'));
-    await tester.ensureVisible(hold);
+    await reveal(tester, hold);
     final gesture = await tester.startGesture(tester.getCenter(hold));
     await tester.pump();
     expect(find.text('GEDRÜCKT HALTEN …'), findsOneWidget);
@@ -115,12 +121,12 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('VERLOREN'), findsOneWidget);
 
-    await tester.ensureVisible(find.byKey(const Key('random')));
+    await reveal(tester, find.byKey(const Key('random')));
     await tester.tap(find.byKey(const Key('random')));
     await tester.pumpAndSettle();
     final display = find.byKey(const Key('target-display'));
     final targetBefore = tester.widget<Text>(display).data;
-    await tester.ensureVisible(hold);
+    await reveal(tester, hold);
     final randomGesture = await tester.startGesture(tester.getCenter(hold));
     await tester.pump();
     await randomGesture.cancel();
@@ -128,7 +134,7 @@ void main() {
     expect(find.text('RUNDE BEENDET'), findsOneWidget);
     expect(tester.widget<Text>(display).data, targetBefore);
     final next = find.byKey(const Key('next-random'));
-    await tester.ensureVisible(next);
+    await reveal(tester, next);
     await tester.tap(next);
     await tester.pumpAndSettle();
     expect(tester.widget<Text>(display).data, isNot(targetBefore));
@@ -146,7 +152,7 @@ void main() {
     appLanguage.value = 'de';
     await tester.binding.setSurfaceSize(const Size(320, 568));
     await tester.pumpWidget(const PunktlandungApp());
-    await tester.ensureVisible(find.byKey(const Key('play')));
+    await reveal(tester, find.byKey(const Key('play')));
     await tester.tap(find.byKey(const Key('play')));
     await tester.pumpAndSettle();
 
@@ -154,7 +160,7 @@ void main() {
     final holdMode = find.byKey(const Key('mode-hold'));
     expect(tester.widget<ChoiceChip>(tapMode).selected, isTrue);
     final startStop = find.byKey(const Key('start-stop'));
-    await tester.ensureVisible(startStop);
+    await reveal(tester, startStop);
     await tester.pumpAndSettle();
     expect(find.text('START'), findsOneWidget);
 
@@ -169,30 +175,30 @@ void main() {
     expect(find.text('START'), findsOneWidget);
     expect(find.text('VERLOREN'), findsNothing);
     final difference = find.byKey(const Key('difference-metric'));
-    await tester.ensureVisible(difference);
+    await reveal(tester, difference);
     await tester.pumpAndSettle();
     expect(find.descendant(of: difference, matching: find.textContaining('−')),
         findsOneWidget);
     expect(tester.takeException(), isNull);
 
-    await tester.ensureVisible(holdMode);
+    await reveal(tester, holdMode);
     await tester.tap(holdMode);
     await tester.pumpAndSettle();
     final hold = find.byKey(const Key('hold'));
-    await tester.ensureVisible(hold);
+    await reveal(tester, hold);
     await tester.pumpAndSettle();
     expect(find.text('FINGER AUFLEGEN & HALTEN'), findsOneWidget);
     expect(tester.takeException(), isNull);
 
-    await tester.ensureVisible(tapMode);
+    await reveal(tester, tapMode);
     await tester.tap(tapMode);
     await tester.pumpAndSettle();
-    await tester.ensureVisible(find.byKey(const Key('random')));
+    await reveal(tester, find.byKey(const Key('random')));
     await tester.tap(find.byKey(const Key('random')));
     await tester.pumpAndSettle();
     final display = find.byKey(const Key('target-display'));
     final targetBefore = tester.widget<Text>(display).data;
-    await tester.ensureVisible(startStop);
+    await reveal(tester, startStop);
     await tester.pumpAndSettle();
     await tester.tap(startStop);
     await tester.pump();
@@ -201,7 +207,7 @@ void main() {
     expect(find.text('RUNDE BEENDET'), findsOneWidget);
     expect(tester.widget<Text>(display).data, targetBefore);
     final next = find.byKey(const Key('next-random'));
-    await tester.ensureVisible(next);
+    await reveal(tester, next);
     await tester.tap(next);
     await tester.pumpAndSettle();
     expect(tester.widget<Text>(display).data, isNot(targetBefore));

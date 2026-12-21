@@ -462,12 +462,16 @@ class _GamePageState extends State<GamePage> with WidgetsBindingObserver {
     final record = target == null ? null : _records[recordKey(_mode, target, playMode: _playMode)];
     final result = _result;
     final disabled = _needsRandom || target == null;
-    final clock = _running && _blind ? '••,••' : _decimal(
-        (_running ? _watch.elapsedMicroseconds : result?.elapsedMicros ?? 0) / 1000000,
-        _playMode == PlayMode.tap && result != null ? 3 : 2);
+    final elapsedMicros = _running ? _watch.elapsedMicroseconds : result?.elapsedMicros ?? 0;
+    // Never round a hold-mode clock up to the target before it is reached.
+    final elapsedMillis = _running || _playMode == PlayMode.hold
+        ? elapsedMicros ~/ 1000
+        : (elapsedMicros + 500) ~/ 1000;
+    final clock = _running && _blind ? tr(context, '••,•••', '••.•••')
+        : _decimal(elapsedMillis / 1000, 3);
     final fill = _running ? mint : result?.lost == true ? coral : lemon;
     final difference = result?.differenceMicros;
-    final decimals = _playMode == PlayMode.tap ? 3 : 2;
+    const decimals = 3;
     final differenceText = difference == null ? '–'
         : '${difference < 0 ? '−' : difference > 0 ? '+' : ''}${_decimal(difference.abs() / 1000000, decimals)} s';
     final buttonLabel = _playMode == PlayMode.tap
@@ -523,10 +527,12 @@ class _GamePageState extends State<GamePage> with WidgetsBindingObserver {
           child: Center(
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 530),
-              child: ListView(
+              child: SingleChildScrollView(
                 padding: const EdgeInsets.fromLTRB(18, 8, 18, 18),
                 physics: _running ? const NeverScrollableScrollPhysics() : null,
-                children: [
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
                   Text(tr(context, 'SPIELMODUS', 'GAME MODE'),
                       style: const TextStyle(color: lavender, fontWeight: FontWeight.w800)),
                   const SizedBox(height: 4),
@@ -683,7 +689,8 @@ class _GamePageState extends State<GamePage> with WidgetsBindingObserver {
                         value: record == null ? '–' : '${_decimal(record / 1000000, decimals)} s',
                         color: lavender)),
                   ]),
-                ],
+                  ],
+                ),
               ),
             ),
           ),
