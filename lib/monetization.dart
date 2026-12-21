@@ -1,0 +1,242 @@
+import 'dart:async';
+import 'dart:io';
+
+import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
+import 'package:google_mobile_ads/google_mobile_ads.dart';
+
+/// iOS-only internal TestFlight integration. Real ad units stay disabled.
+class Monetization extends ChangeNotifier {
+  Monetization._();
+  static final instance = Monetization._();
+  static const _store = MethodChannel('de.juxilo.wermuss/monetization');
+  static const testBannerId = 'ca-app-pub-3940256099942544/2934735716';
+
+  bool get supported => !kIsWeb && Platform.isIOS;
+
+  bool _started = false;
+  bool _configurationKnown = false;
+  bool _adsConfigured = false;
+  bool _online = false;
+  bool _entitlementKnown = false;
+  bool _owned = false;
+  bool _consentBusy = false;
+  bool _consentChecked = false;
+  bool _canRequestAds = false;
+  bool _privacyRequired = false;
+  bool _storeBusy = false;
+  bool _priceBusy = false;
+  String? _price;
+  Future<InitializationStatus>? _adsInitialization;
+
+  bool get online => _online;
+  bool get owned => _owned;
+  bool get entitlementKnown => _entitlementKnown;
+  bool get storeBusy => _storeBusy;
+  String? get price => _price;
+  bool get privacyRequired => _privacyRequired;
+  bool get consentBusy => _consentBusy;
+  bool get shouldCollectConsent => supported && _online && _adsConfigured &&
+      _entitlementKnown && !_owned && !_consentBusy && !_consentChecked;
+  bool get showPreview => supported && _configurationKnown &&
+      !_adsConfigured && _entitlementKnown && !_owned;
+
+  bool get mayRequestAds => testAdsAllowed(
+    supported: supported,
+    online: _online,
+    configured: _adsConfigured,
+    entitlementKnown: _entitlementKnown,
+    owned: _owned,
+    consentReady: !_consentBusy && _consentChecked && _canRequestAds,
+  );
+
+  Future<void> start() async {
+    if (!supported || _started) return;
+    _started = true;
+    _store.setMethodCallHandler((call) async {
+      if (call.method == 'networkChanged' && call.arguments is bool) {
+        _online = call.arguments as bool;
+        if (_online) _entitlementKnown = false;
+        notifyListeners();
+        if (_online) {
+          unawaited(refreshEntitlement());
+          unawaited(refreshPrice());
+        }
+      } else if (call.method == 'entitlementChanged' &&
+          call.arguments is bool) {
+        _owned = call.arguments as bool;
+        _entitlementKnown = true;
+        notifyListeners();
+      }
+    });
+    try {
+      final config = await _store.invokeMapMethod<String, dynamic>('configuration');
+      _adsConfigured = config?['adsConfigured'] == true;
+      _online = config?['online'] == true;
+      _configurationKnown = true;
+      notifyListeners();
+    } catch (_) {
+      // No native configuration: fail closed, keep the game playable.
+    }
+    await refreshEntitlement();
+    if (_adsConfigured) {
+      // Preserve access to privacy options even after a purchase.
+      try {
+        _privacyRequired = await ConsentInformation.instance
+            .getPrivacyOptionsRequirementStatus() ==
+            PrivacyOptionsRequirementStatus.required;
+        notifyListeners();
+      } catch (_) {
+        // UMP will initialize its local state on the first consent update.
+      }
+    }
+    if (_online) unawaited(refreshPrice());
+  }
+
+  Future<void> refreshEntitlement() async {
+    if (!supported) return;
+    try {
+      final result = await _store.invokeMethod<bool>('isOwned');
+      if (result != null) {
+        _owned = result;
+        _entitlementKnown = true;
+        notifyListeners();
+      }
+    } catch (_) {
+      // Keep the last StoreKit-verified state; no ads on unknown entitlement.
+    }
+  }
+
+  Future<void> refreshPrice() async {
+    if (!supported || !_online || _priceBusy || _owned) return;
+    _priceBusy = true;
+    try {
+      _price = await _store.invokeMethod<String>('price')
+          .timeout(const Duration(seconds: 15));
+    } catch (_) {
+      _price = null;
+    } finally {
+      _priceBusy = false;
+      notifyListeners();
+    }
+  }
+
+  /// Called only from the visible welcome screen, never during a game.
+  Future<void> ensureConsent(bool Function() onWelcomeScreen) async {
+    if (!supported || !_online || !_adsConfigured ||
+        !_entitlementKnown || _owned || _consentChecked ||
+        _consentBusy || !onWelcomeScreen()) return;
+    _consentBusy = true;
+    _canRequestAds = false;
+    notifyListeners();
+    try {
+      final update = Completer<bool>();
+      ConsentInformation.instance.requestConsentInfoUpdate(
+        ConsentRequestParameters(),
+        () { if (!update.isCompleted) update.complete(true); },
+        (error) { if (!update.isCompleted) update.complete(false); },
+      );
+      if (!await update.future.timeout(const Duration(seconds: 15),
+          onTimeout: () => false)) return;
+      if (!_online || _owned || !onWelcomeScreen()) return;
+      _privacyRequired = await ConsentInformation.instance
+          .getPrivacyOptionsRequirementStatus() ==
+          PrivacyOptionsRequirementStatus.required;
+      if (!_online || _owned || !onWelcomeScreen()) return;
+      final form = Completer<bool>();
+      await ConsentForm.loadAndShowConsentFormIfRequired((error) {
+        if (!form.isCompleted) form.complete(error == null);
+      });
+      if (!await form.future.timeout(const Duration(minutes: 5),
+          onTimeout: () => false)) return;
+      _privacyRequired = await ConsentInformation.instance
+          .getPrivacyOptionsRequirementStatus() ==
+          PrivacyOptionsRequirementStatus.required;
+      _canRequestAds = await ConsentInformation.instance.canRequestAds();
+      _consentChecked = true;
+    } catch (_) {
+      _canRequestAds = false;
+    } finally {
+      _consentBusy = false;
+      notifyListeners();
+    }
+  }
+
+  Future<bool> showPrivacyOptions() async {
+    if (!supported || !_online || !_adsConfigured ||
+        !_privacyRequired || _consentBusy) return false;
+    _consentBusy = true;
+    _canRequestAds = false;
+    notifyListeners();
+    try {
+      final form = Completer<bool>();
+      await ConsentForm.showPrivacyOptionsForm((error) {
+        if (!form.isCompleted) form.complete(error == null);
+      });
+      final success = await form.future.timeout(const Duration(minutes: 5),
+          onTimeout: () => false);
+      if (!success) {
+        _consentChecked = false;
+        return false;
+      }
+      _privacyRequired = await ConsentInformation.instance
+          .getPrivacyOptionsRequirementStatus() ==
+          PrivacyOptionsRequirementStatus.required;
+      _canRequestAds = await ConsentInformation.instance.canRequestAds();
+      _consentChecked = true;
+      return true;
+    } catch (_) {
+      _consentChecked = false;
+      return false;
+    } finally {
+      _consentBusy = false;
+      notifyListeners();
+    }
+  }
+
+  Future<bool> prepareAds() async {
+    if (!mayRequestAds) return false;
+    try {
+      _adsInitialization ??= MobileAds.instance.initialize();
+      await _adsInitialization!.timeout(const Duration(seconds: 20));
+      return mayRequestAds;
+    } catch (_) {
+      _adsInitialization = null;
+      return false;
+    }
+  }
+
+  Future<String> purchase({required bool restore}) async {
+    if (!supported || !_online || _storeBusy) return 'unavailable';
+    _storeBusy = true;
+    notifyListeners();
+    try {
+      final result = await _store.invokeMethod<String>(restore ? 'restore' : 'buy');
+      if (result == 'owned') {
+        _owned = true;
+        _entitlementKnown = true;
+      }
+      if (result == 'notOwned' && restore) {
+        _owned = false;
+        _entitlementKnown = true;
+      }
+      return result ?? 'unavailable';
+    } catch (_) {
+      return 'error';
+    } finally {
+      _storeBusy = false;
+      notifyListeners();
+    }
+  }
+}
+
+/// All gates must pass; used by both the banner and its tests.
+@visibleForTesting
+bool testAdsAllowed({
+  required bool supported,
+  required bool online,
+  required bool configured,
+  required bool entitlementKnown,
+  required bool owned,
+  required bool consentReady,
+}) => supported && online && configured && entitlementKnown && !owned && consentReady;

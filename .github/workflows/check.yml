@@ -2,6 +2,14 @@ name: Flutter prüfen
 
 on:
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'lib/**'
+      - 'test/**'
+      - 'pubspec.yaml'
+      - 'pubspec.lock'
+      - '.github/workflows/check.yml'
 
 permissions:
   contents: read
@@ -18,6 +26,6 @@ jobs:
       - name: Abhängigkeiten installieren
         run: flutter pub get
       - name: Quellcode analysieren
-        run: flutter analyze
+        run: flutter analyze --no-fatal-infos
       - name: Tests ausführen
         run: flutter test

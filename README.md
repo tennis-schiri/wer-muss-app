@@ -1,10 +1,10 @@
 # Wer muss?! — Flutter-Mini-App (iOS zuerst)
 
-Eine kleine Zufalls-App für mehrere Finger auf **einem** Smartphone. Kein Login, kein Backend. Die bisherige Testversion ist werbefrei; für die späteren nativen JUXILO-Veröffentlichungen ist ein kostenloses, werbefinanziertes Modell geplant.
+Eine kleine Zufalls-App für mehrere Finger auf **einem** Smartphone. Kein Login, kein Backend. Die interne iOS-Beta bereitet Testanzeigen und die einmalige Werbefrei-Schaltung vor; echte Werbeeinnahmen und Store-Freigabe folgen erst nach Konfiguration und Gerätetests.
 
 ## JUXILO-Geschäftsmodell (aktualisiert 19.12.2026)
 
-Alle sieben geplanten JUXILO-Apps sollen bei Veröffentlichung **kostenlos** und ohne gesperrte Spielmodi erhältlich sein. Die Finanzierung ist über **dezente Banner auf dem Startbildschirm und gegebenenfalls in einem sicher getrennten Bereich unter dem Spielfeld** und eine **optionale einmalige Werbefrei-Schaltung (Zielpreis 1,99 € pro App)** vorgesehen. Keine Abos, keine Pflichtvideos, keine Registrierung; Offline-Spiel bleibt möglich. Ein Debug-Testbanner ist eingebunden; Produktionsanzeigen, Kauftechnik und Banner unter dem Spielfeld sind noch nicht freigegeben. Bei Veröffentlichung sind Datenschutz/Einwilligung, Store-Vorgaben und Kauf-Wiederherstellung zu erfüllen.
+Alle sieben geplanten JUXILO-Apps sollen bei Veröffentlichung **kostenlos** und ohne gesperrte Spielmodi erhältlich sein. Die Finanzierung ist über **dezente Banner auf dem Startbildschirm und gegebenenfalls in einem sicher getrennten Bereich unter dem Spielfeld** und eine **optionale einmalige Werbefrei-Schaltung (Zielpreis 1,99 € pro App)** vorgesehen. Keine Abos, keine Pflichtvideos, keine Registrierung; Offline-Spiel bleibt möglich. Die interne iOS-Beta nutzt einen lokalen Banner-Platzhalter bis zur AdMob-Einrichtung, danach ausschließlich Google-Testanzeigen nach UMP-Freigabe. Die StoreKit-2-Kauftechnik und Wiederherstellung sind integriert; Produktanlage und Gerätetests stehen aus. Produktionsanzeigen und Banner unter dem Spielfeld sind noch nicht freigegeben. Bei Veröffentlichung sind Datenschutz/Einwilligung, Store-Vorgaben und Kauf-Wiederherstellung zu erfüllen.
 
 Verbindliche Produktentscheidung, Anzeigenregeln und Implementierungs-Checkliste: [JUXILO_MONETARISIERUNG.md](JUXILO_MONETARISIERUNG.md).
 
@@ -19,7 +19,8 @@ Veröffentlichungsreihenfolge und Konzept für die siebte App „Gib weiter!“:
 - Bleiben alle Finger liegen, wird ein Finger zufällig ausgelost und groß und deutlich leuchtend markiert
 - Das Ergebnis bleibt bis „NOCHMAL!“ sichtbar
 - Allein testen mit vier simulierten Fingern
-- Info-Bereich mit Anleitung und als Entwurf gekennzeichneten Rechtstexten
+- Info-Bereich mit Anleitung, Impressum und Datenschutzhinweisen DE/EN für die interne Beta
+- Monetarisierung im Testmodus: Kaufoption im Startbildschirm, Apple-verifizierte Berechtigung und Wiederherstellung, UMP und verifizierte Internetverbindung vor Testanzeigen. Siehe [Einrichtung](WER_MUSS_MONETARISIERUNG.md).
 - iOS-Simulator-Test auf dem MacBook ist möglich; echte Mehrfinger-Tests auf einem iPhone stehen noch aus
 
 ## Sprache / language

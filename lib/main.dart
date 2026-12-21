@@ -74,6 +74,7 @@ class WelcomeScreen extends StatelessWidget {
               Row(
                 mainAxisAlignment: MainAxisAlignment.end,
                 children: [
+                  const MonetizationButton(),
                   const LanguageToggle(),
                   const SizedBox(width: 8),
                   IconButton(
