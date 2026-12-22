@@ -72,179 +72,188 @@ class HomePage extends StatelessWidget {
     return Scaffold(
       backgroundColor: night,
       body: SafeArea(
-        child: LayoutBuilder(
-          builder: (context, constraints) => SingleChildScrollView(
-            padding: const EdgeInsets.fromLTRB(22, 6, 22, 16),
-            child: Center(
-              child: ConstrainedBox(
-                constraints: BoxConstraints(
-                  maxWidth: 480,
-                  minHeight: max(0.0, constraints.maxHeight - 22),
-                ),
-                child: IntrinsicHeight(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.end,
-                        children: [
-                          const MonetizationButton(),
-                          const LanguageToggle(),
-                          const SizedBox(width: 8),
-                          IconButton(
-                            key: const Key('home-info'),
-                            tooltip: tr(context, 'Anleitung und Infos',
-                                'Instructions and information'),
-                            onPressed: () => Navigator.of(context).push(
-                              MaterialPageRoute<void>(
-                                builder: (_) => const AppInformationPage(),
+        child: Column(
+          children: [
+            Expanded(
+              child: LayoutBuilder(
+                builder: (context, constraints) => SingleChildScrollView(
+                  padding: const EdgeInsets.fromLTRB(22, 6, 22, 0),
+                  child: Center(
+                    child: ConstrainedBox(
+                      constraints: BoxConstraints(
+                        maxWidth: 480,
+                        minHeight: max(0.0, constraints.maxHeight - 6),
+                      ),
+                      child: IntrinsicHeight(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            Row(
+                              mainAxisAlignment: MainAxisAlignment.end,
+                              children: [
+                                const MonetizationButton(),
+                                const LanguageToggle(),
+                                const SizedBox(width: 8),
+                                IconButton(
+                                  key: const Key('home-info'),
+                                  tooltip: tr(context, 'Anleitung und Infos',
+                                      'Instructions and information'),
+                                  onPressed: () => Navigator.of(context).push(
+                                    MaterialPageRoute<void>(
+                                      builder: (_) => const AppInformationPage(),
+                                    ),
+                                  ),
+                                  icon: const Icon(Icons.info_outline, color: lemon),
+                                ),
+                              ],
+                            ),
+                            const Spacer(),
+                            Center(
+                              child: ClipRRect(
+                                borderRadius: BorderRadius.circular(112 * .22),
+                                child: Image.asset(
+                                  'assets/branding/pl05.webp',
+                                  width: 112,
+                                  height: 112,
+                                  fit: BoxFit.cover,
+                                  filterQuality: FilterQuality.high,
+                                  gaplessPlayback: true,
+                                ),
                               ),
                             ),
-                            icon: const Icon(Icons.info_outline, color: lemon),
-                          ),
-                        ],
-                      ),
-                      const Spacer(),
-                      Center(
-                        child: ClipRRect(
-                          borderRadius: BorderRadius.circular(112 * .22),
-                          child: Image.asset(
-                            'assets/branding/pl05.webp',
-                            width: 112,
-                            height: 112,
-                            fit: BoxFit.cover,
-                            filterQuality: FilterQuality.high,
-                            gaplessPlayback: true,
-                          ),
-                        ),
-                      ),
-                      const SizedBox(height: 22),
-                      const FittedBox(
-                        fit: BoxFit.scaleDown,
-                        child: Text(
-                          'PUNKTLANDUNG!',
-                          key: Key('home-title'),
-                          maxLines: 1,
-                          textAlign: TextAlign.center,
-                          style: TextStyle(
-                            fontSize: 44,
-                            fontWeight: FontWeight.w900,
-                            color: Colors.white,
-                            letterSpacing: -2.2,
-                          ),
-                        ),
-                      ),
-                      const SizedBox(height: 8),
-                      Text(
-                        tr(context,
-                            'Eine Zielzeit. Zwei Spielmodi.\nWie gut ist dein Zeitgefühl?',
-                            'One target time. Two game modes.\nHow good is your sense of time?'),
-                        textAlign: TextAlign.center,
-                        style: const TextStyle(
-                          color: Color(0xFFCDC9E0),
-                          height: 1.45,
-                          fontSize: 16,
-                        ),
-                      ),
-                      const SizedBox(height: 32),
-                      Container(
-                        width: double.infinity,
-                        padding: const EdgeInsets.symmetric(
-                          vertical: 19, horizontal: 14,
-                        ),
-                        decoration: BoxDecoration(
-                          color: panel,
-                          borderRadius: BorderRadius.circular(24),
-                          border: Border.all(color: const Color(0xFF45435F)),
-                        ),
-                        child: Column(
-                          children: [
+                            const SizedBox(height: 22),
                             const FittedBox(
                               fit: BoxFit.scaleDown,
-                              child: Row(
-                                mainAxisSize: MainAxisSize.min,
-                                mainAxisAlignment: MainAxisAlignment.center,
+                              child: Text(
+                                'PUNKTLANDUNG!',
+                                key: Key('home-title'),
+                                maxLines: 1,
+                                textAlign: TextAlign.center,
+                                style: TextStyle(
+                                  fontSize: 44,
+                                  fontWeight: FontWeight.w900,
+                                  color: Colors.white,
+                                  letterSpacing: -2.2,
+                                ),
+                              ),
+                            ),
+                            const SizedBox(height: 8),
+                            Text(
+                              tr(context,
+                                  'Eine Zielzeit. Zwei Spielmodi.\nWie gut ist dein Zeitgefühl?',
+                                  'One target time. Two modes.\nHow good is your sense of time?'),
+                              textAlign: TextAlign.center,
+                              style: const TextStyle(
+                                color: Color(0xFFCDC9E0),
+                                height: 1.45,
+                                fontSize: 16,
+                              ),
+                            ),
+                            const SizedBox(height: 24),
+                            Container(
+                              width: double.infinity,
+                              padding: const EdgeInsets.symmetric(
+                                vertical: 19, horizontal: 14,
+                              ),
+                              decoration: BoxDecoration(
+                                color: panel,
+                                borderRadius: BorderRadius.circular(24),
+                                border: Border.all(color: const Color(0xFF45435F)),
+                              ),
+                              child: Column(
                                 children: [
-                                  _TimingPreviewRing(
-                                    color: lavender,
-                                    icon: Icons.touch_app_rounded,
+                                  const FittedBox(
+                                    fit: BoxFit.scaleDown,
+                                    child: Row(
+                                      mainAxisSize: MainAxisSize.min,
+                                      mainAxisAlignment: MainAxisAlignment.center,
+                                      children: [
+                                        _TimingPreviewRing(
+                                          color: lavender,
+                                          icon: Icons.touch_app_rounded,
+                                        ),
+                                        SizedBox(width: 14),
+                                        _TimingPreviewRing(
+                                          color: lemon,
+                                          icon: Icons.track_changes_rounded,
+                                          selected: true,
+                                        ),
+                                        SizedBox(width: 14),
+                                        _TimingPreviewRing(
+                                          color: mint,
+                                          icon: Icons.timer_outlined,
+                                        ),
+                                      ],
+                                    ),
                                   ),
-                                  SizedBox(width: 14),
-                                  _TimingPreviewRing(
-                                    color: lemon,
-                                    icon: Icons.track_changes_rounded,
-                                    selected: true,
-                                  ),
-                                  SizedBox(width: 14),
-                                  _TimingPreviewRing(
-                                    color: mint,
-                                    icon: Icons.timer_outlined,
+                                  const SizedBox(height: 16),
+                                  Text(
+                                    tr(context,
+                                        'Tippe zum Starten und Stoppen.\nOder halte und lass genau richtig los.',
+                                        'Tap to start and stop.\nOr hold and release on time.'),
+                                    textAlign: TextAlign.center,
+                                    style: const TextStyle(
+                                      color: Color(0xFFC7C3D9),
+                                      fontSize: 13,
+                                      height: 1.45,
+                                    ),
                                   ),
                                 ],
                               ),
                             ),
-                            const SizedBox(height: 16),
+                            const Spacer(),
                             Text(
                               tr(context,
-                                  'Tippe zum Starten und Stoppen.\nOder halte und lass genau richtig los.',
-                                  'Tap to start and stop.\nOr hold and release at the right moment.'),
+                                  '5 / 10 / 15 Sek.  ·  Zufall  ·  Eigene Zeit',
+                                  '5 / 10 / 15 sec.  ·  Random  ·  Custom'),
                               textAlign: TextAlign.center,
                               style: const TextStyle(
-                                color: Color(0xFFC7C3D9),
-                                fontSize: 13,
-                                height: 1.45,
+                                color: Color(0xFFA9A5BF),
+                                fontSize: 12,
                               ),
                             ),
+                            const SizedBox(height: 15),
+                            SizedBox(
+                              height: 58,
+                              width: double.infinity,
+                              child: FilledButton(
+                                key: const Key('play'),
+                                onPressed: () => Navigator.of(context).push(
+                                  MaterialPageRoute<void>(
+                                    builder: (_) => GamePage(preferences: preferences),
+                                  ),
+                                ),
+                                style: FilledButton.styleFrom(
+                                  backgroundColor: lemon,
+                                  foregroundColor: night,
+                                  shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(18),
+                                  ),
+                                ),
+                                child: Text(
+                                  tr(context, 'LOS GEHT’S!', 'LET’S GO!'),
+                                  style: const TextStyle(
+                                    fontSize: 16,
+                                    fontWeight: FontWeight.w900,
+                                    letterSpacing: .4,
+                                  ),
+                                ),
+                              ),
+                            ),
+                            const StartBanner(),
                           ],
                         ),
                       ),
-                      const Spacer(),
-                      Text(
-                        tr(context,
-                            '5 / 10 / 15 Sek.  ·  Zufall  ·  Eigene Zeit',
-                            '5 / 10 / 15 sec.  ·  Random  ·  Custom'),
-                        textAlign: TextAlign.center,
-                        style: const TextStyle(
-                          color: Color(0xFFA9A5BF),
-                          fontSize: 12,
-                        ),
-                      ),
-                      const SizedBox(height: 15),
-                      SizedBox(
-                        height: 58,
-                        width: double.infinity,
-                        child: FilledButton(
-                          key: const Key('play'),
-                          onPressed: () => Navigator.of(context).push(
-                            MaterialPageRoute<void>(
-                              builder: (_) => GamePage(preferences: preferences),
-                            ),
-                          ),
-                          style: FilledButton.styleFrom(
-                            backgroundColor: lemon,
-                            foregroundColor: night,
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(18),
-                            ),
-                          ),
-                          child: Text(
-                            tr(context, 'LOS GEHT’S!', 'LET’S GO!'),
-                            style: const TextStyle(
-                              fontSize: 16,
-                              fontWeight: FontWeight.w900,
-                              letterSpacing: .4,
-                            ),
-                          ),
-                        ),
-                      ),
-                      const StartBanner(),
-                      const AppVersionLabel(compact: true),
-                    ],
+                    ),
                   ),
                 ),
               ),
             ),
-          ),
+            const Padding(
+              padding: EdgeInsets.fromLTRB(22, 0, 22, 16),
+              child: AppVersionLabel(compact: true),
+            ),
+          ],
         ),
       ),
     );
