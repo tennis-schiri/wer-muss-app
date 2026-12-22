@@ -1,9 +1,9 @@
 # JUXILO – Release-Check Wer muss?! & Punktlandung!
-Stand: 22.12.2026 (vor der finalen Geräteabnahme; keine Einreichung ausgelöst)
+Stand: 22.12.2026, 17 Uhr (vor der finalen Geräteabnahme; keine Einreichung ausgelöst)
 
 ## Builds und Monetarisierung
 - Beide Apps zeigen die native installierte Version und Buildnummer auf dem Startbildschirm sowie unter (i) → Über die App.
-- Punktlandung!: letzter bestätigter signierter Upload [Build 5](https://github.com/tennis-schiri/wer-muss-app/actions/runs/50894544771), **vor** der Versionsanzeige. Aktueller Stand braucht neue signierte Builds.
+- Auf dem iPhone bestätigt: Wer muss?! 1.0.0 Build 26, Punktlandung! 1.0.0 Build 6 ([signierter Upload](https://github.com/tennis-schiri/wer-muss-app/actions/runs/51006270116)); beide mit Testbanner. Punktlandung: Spielmodus- und Zielzeitwahl passen jeweils in eine Zeile, Abweichung und Bestwert sichtbar. Englische Versionszeile war abgeschnitten; Footer und kompakter EN-Text im Code korrigiert, neuer Gerätebuild noch zu testen. Anzeigeninhaltsfilter G in beide Apps eingebaut, neue Builds müssen geprüft werden.
 - TestFlight-Standard nutzt weiterhin Google-Testanzeigen. Produktionsbanner sind pro App bereits in der Info.plist hinterlegt. Kein Fallback auf Testanzeigen im Produktionsmodus. Banner nur auf der Startseite, nicht im Spiel, nicht bei erworbenem Werbefrei-Recht; UMP und Online-Status bleiben Voraussetzungen.
 - Für den Store-Kandidaten nach Abgleich der AdMob-/Datenschutzkonfiguration: bei [Punktlandung! – TestFlight](https://github.com/tennis-schiri/wer-muss-app/actions/workflows/punktlandung-testflight.yml) production_ads aktivieren; für Wer muss?! in Xcode Cloud JUXILO_RELEASE_ADS=true setzen. Bei TestFlight mit Produktions-Werbeeinheit vor dem Test das Gerät in AdMob als Testgerät konfigurieren. Niemals auf echte Anzeigen zu Testzwecken klicken.
 - Beide einmaligen Käufe sind laut Gerätetest mit EUR 1,99 lokalisiert; Berechtigung und Entfernen der Werbung beobachtet. IDs: de.juxilo.wermuss.removeads / de.juxilo.punktlandung.removeads. Vor Freigabe mit dem finalen Binärbuild verifizieren.
@@ -17,7 +17,8 @@ Stand: 22.12.2026 (vor der finalen Geräteabnahme; keine Einreichung ausgelöst)
 
 ## App Store Connect – pro App prüfen, nicht ungeprüft einreichen
 - [Wer muss?!](https://appstoreconnect.apple.com/apps/6849894337/distribution) · [Punktlandung!](https://appstoreconnect.apple.com/apps/6850179278/distribution).
-- DE/EN Store-Texte, korrekte Screenshots ohne Testbanner (echte Geräte-/Simulatoraufnahmen), Support-URL, Datenschutzerklärung https://juxilo.de/datenschutz.html, Zuständigkeit/Altersfreigabe, Preis/Verfügbarkeit inkl. gewünschtem Ausschluss Festlandchina, Export-Compliance und Datenschutzdaten (Google Mobile Ads/UMP; konkrete SDK-Versionen und Datenverarbeitung abgleichen). Keine pauschale "Keine Daten gesammelt"-Angabe ohne Prüfung.
+- Erledigt in App Store Connect: DE/EN Texte, Untertitel, Spiele/Casual, Support- und Datenschutz-URLs, Review-Kontakt (nur Apple), Altersfragebögen 4+ mit regionalen Ausnahmen (nicht Kinderkategorie), Inhaltsrechte nach ausdrücklicher Nutzerbestätigung. Beide kostenlosen Apps und beide IAPs sind für 174/175 Regionen verfügbar: Festlandchina ausgeschlossen. Generische China-Hinweise erscheinen weiterhin, keine falschen Nachweise einreichen.
+- Screenshots: je zwei DE/EN Spielszenen für Wer muss?!, je eine für Punktlandung!, erfolgreich hochgeladen als 1179×2556 PNG. Startseiten ohne Testbanner und weitere Punktlandung-Szenen ergänzen. Datenschutzdaten (Google Mobile Ads/UMP; konkrete SDK-Versionen, Zwecke, Verknüpfung und Tracking) noch nicht veröffentlicht. Der Punktlandung-Workflow protokolliert beim nächsten signierten Build die SDK-Privacy-Manifeste zur Prüfung. Keine pauschale "Keine Daten gesammelt"-Angabe ohne Prüfung.
 - Punktlandung! aktualisierte Texte für beide Modi: [APP_STORE.md](apps/punktlandung/docs/APP_STORE.md). Review-Text auf finalen Werbemodus abstimmen.
 - In-App-Kauf: lokalisierte Beschreibungen, Verfügbarkeit, Preis, echter Review-Screenshot der Kaufansicht und Hinweise. Beide ersten nicht verbrauchbaren Produkte gemeinsam mit der jeweiligen neuen App-Version zur Prüfung einreichen.
 - Review-Kontakt info@juxilo.de, kein Login zur Spielnutzung nötig; Review-Hinweis auf Werbefrei-Kauf am Startbildschirm.
