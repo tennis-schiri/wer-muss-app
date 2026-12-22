@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'language.dart';
+import 'app_version.dart';
 import 'start_banner.dart' show PrivacyOptionsButton;
 
 /// Instructions and legal information for the internal test version, in DE/EN.
@@ -126,8 +127,7 @@ class AppInformationPage extends StatelessWidget {
               _InfoParagraph(tr(context,
                 'Eine Zielzeit. Zwei Spielmodi. Wie gut ist dein Zeitgefühl? Die Spielmechanik benötigt weder ein Konto noch Internet. Die Zeitmessung dient dem Spiel, nicht offiziellen Messungen.',
                 'One target time. Two game modes. How good is your sense of time? Gameplay requires neither an account nor an internet connection. Timing is intended for fun, not official measurements.')),
-              _InfoParagraph(tr(context,
-                'Version: 1.0.0 – interner Test', 'Version: 1.0.0 – internal test')),
+              const AppVersionLabel(),
               const _InfoParagraph('JUXILO · https://juxilo.de'),
             ]),
           ],

@@ -91,6 +91,15 @@ private final class JuxiloMonetizationBridge {
   private func handle(_ call: FlutterMethodCall, result: @escaping FlutterResult) async {
     do {
       switch call.method {
+      case "appVersion":
+        var info: [String: String] = [:]
+        if let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String {
+          info["version"] = version
+        }
+        if let build = Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String {
+          info["build"] = build
+        }
+        result(info)
       case "configuration":
         let appID = Bundle.main.object(forInfoDictionaryKey: "GADApplicationIdentifier") as? String ?? ""
         result([

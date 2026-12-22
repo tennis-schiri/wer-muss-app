@@ -2,6 +2,7 @@
 import 'package:flutter/material.dart';
 
 import 'language.dart';
+import 'app_version.dart';
 import 'start_banner.dart' show PrivacyOptionsButton;
 
 /// Instructions and legal information for the internal test version, in DE/EN.
@@ -124,8 +125,7 @@ class AppInformationPage extends StatelessWidget {
               _InfoParagraph(tr(context,
                 'Eine kleine Zufalls-App für die ganz großen Fragen. Finger drauf, Countdown abwarten und schauen, wen es trifft.',
                 'A small random-picker app for big decisions. Place your fingers, wait for the countdown and find out who is chosen.')),
-              _InfoParagraph(tr(context,
-                'Version: 1.0 – interner Test', 'Version: 1.0 – internal test')),
+              const AppVersionLabel(),
               const _InfoParagraph('Logo: WM04b'),
             ]),
           ],

@@ -11,6 +11,7 @@ import 'selection.dart';
 import 'start_banner.dart';
 import 'brand_icon.dart';
 import 'app_information.dart';
+import 'app_version.dart';
 import 'language.dart';
 
 Future<void> main() async {
@@ -67,10 +68,16 @@ class WelcomeScreen extends StatelessWidget {
     return Scaffold(
       backgroundColor: _bg,
       body: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(22, 6, 22, 16),
-          child: Column(
-            children: [
+        child: LayoutBuilder(
+          builder: (context, constraints) => SingleChildScrollView(
+            padding: const EdgeInsets.fromLTRB(22, 6, 22, 16),
+            child: ConstrainedBox(
+              constraints: BoxConstraints(
+                minHeight: max(0.0, constraints.maxHeight - 22),
+              ),
+              child: IntrinsicHeight(
+                child: Column(
+                  children: [
               Row(
                 mainAxisAlignment: MainAxisAlignment.end,
                 children: [
@@ -179,7 +186,11 @@ class WelcomeScreen extends StatelessWidget {
                 ),
               ),
               const StartBanner(),
-            ],
+              const AppVersionLabel(compact: true),
+                  ],
+                ),
+              ),
+            ),
           ),
         ),
       ),

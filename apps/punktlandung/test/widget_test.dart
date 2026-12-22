@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:punktlandung/language.dart';
 import 'package:punktlandung/main.dart';
@@ -53,8 +54,14 @@ void main() {
       appLanguage.value = 'de';
     });
     appLanguage.value = 'de';
+    const channel = MethodChannel('de.juxilo.punktlandung/monetization');
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(channel,
+        (call) async => call.method == 'appVersion' ? {'version': '1.0.0', 'build': '42'} : null);
+    addTearDown(() => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(channel, null));
     await tester.binding.setSurfaceSize(const Size(320, 568));
     await tester.pumpWidget(const PunktlandungApp());
+    await tester.pumpAndSettle();
+    expect(find.text('Version: 1.0.0 · Build 42'), findsOneWidget);
     await tester.tap(find.byKey(const Key('home-info')));
     await tester.pumpAndSettle();
     expect(find.text('So funktioniert’s'), findsOneWidget);
@@ -75,7 +82,7 @@ void main() {
     expect(find.textContaining('Bestwerte (Abweichungen'), findsOneWidget);
     await openTab('about');
     expect(find.text('Über Punktlandung!'), findsOneWidget);
-    expect(find.textContaining('Version: 1.0.0'), findsOneWidget);
+    expect(find.text('Version: 1.0.0 · Build 42'), findsOneWidget);
 
     await tester.tap(find.text('EN'));
     await tester.pumpAndSettle();

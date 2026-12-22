@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:wer_muss/language.dart';
 import 'package:wer_muss/main.dart';
@@ -16,9 +17,14 @@ void main() {
     addTearDown(() => appLanguage.value = originalLanguage);
     appLanguage.value = 'de';
 
+    const channel = MethodChannel('de.juxilo.wermuss/monetization');
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(channel,
+        (call) async => call.method == 'appVersion' ? {'version': '1.0.0', 'build': '42'} : null);
+    addTearDown(() => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(channel, null));
     await tester.pumpWidget(const WerMussApp());
     await tester.pumpAndSettle();
 
+    expect(find.text('Version: 1.0.0 · Build 42'), findsOneWidget);
     expect(find.text('WER MUSS?!'), findsOneWidget);
     expect(find.text('LOS GEHT’S!'), findsOneWidget);
     expect(find.byWidgetPredicate((widget) => widget is Image &&

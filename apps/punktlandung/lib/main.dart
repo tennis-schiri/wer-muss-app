@@ -8,6 +8,7 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'app_information.dart';
+import 'app_version.dart';
 import 'language.dart';
 import 'round.dart';
 import 'start_banner.dart';
@@ -237,6 +238,7 @@ class HomePage extends StatelessWidget {
                         ),
                       ),
                       const StartBanner(),
+                      const AppVersionLabel(compact: true),
                     ],
                   ),
                 ),
