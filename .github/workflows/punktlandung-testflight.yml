@@ -59,6 +59,15 @@ jobs:
         run: |
           flutter build ios --config-only --release --no-codesign --build-name=1.0 --build-number="$GITHUB_RUN_NUMBER" --dart-define=JUXILO_RELEASE_ADS="$JUXILO_RELEASE_ADS"
           (cd ios && pod install --deployment)
+      - name: Inspect bundled SDK privacy manifests
+        shell: bash
+        run: |
+          set -euo pipefail
+          # Read SDK declarations only, never signing keys or private data.
+          while IFS= read -r -d '' manifest; do
+            echo "Privacy manifest: $manifest"
+            plutil -p "$manifest"
+          done < <(find ios/Pods -name PrivacyInfo.xcprivacy -type f -print0)
       - name: Archive and upload to App Store Connect
         shell: bash
         env:
