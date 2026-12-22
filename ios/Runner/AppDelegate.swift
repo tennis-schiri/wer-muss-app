@@ -106,6 +106,7 @@ private final class JuxiloMonetizationBridge {
           "adsConfigured": appID.hasPrefix("ca-app-pub-") &&
             appID.contains("~") &&
             !appID.hasPrefix("ca-app-pub-3940256099942544~"),
+          "productionBannerId": Bundle.main.object(forInfoDictionaryKey: "JuxiloProductionBannerID") as? String ?? "",
           "online": online
         ])
       case "isOwned":

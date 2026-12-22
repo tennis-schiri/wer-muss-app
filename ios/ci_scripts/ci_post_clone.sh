@@ -25,7 +25,8 @@ fi
 # Generate Flutter's build settings with the Apple-assigned build number.
 # --config-only does not build or sign an app; Xcode Cloud performs the archive.
 flutter build ios --config-only --release --no-codesign \
-  --build-name=1.0 --build-number="$CI_BUILD_NUMBER"
+  --build-name=1.0 --build-number="$CI_BUILD_NUMBER" \
+  --dart-define=JUXILO_RELEASE_ADS="${JUXILO_RELEASE_ADS:-false}"
 
 cd ios
 pod install --deployment

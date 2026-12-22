@@ -2,6 +2,14 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:punktlandung/monetization.dart';
 
 void main() {
+  test('Release builds require a valid non-sample banner ID', () {
+    const productionId = 'ca-app-pub-1234567890123456/1234567890';
+    expect(selectBannerId(production: false, configuredProductionId: productionId), Monetization.testBannerId);
+    expect(selectBannerId(production: true, configuredProductionId: productionId), productionId);
+    expect(selectBannerId(production: true), isNull);
+    expect(selectBannerId(production: true, configuredProductionId: 'invalid'), isNull);
+    expect(selectBannerId(production: true, configuredProductionId: Monetization.testBannerId), isNull);
+  });
   test('Test ads require every gate and must never appear for an owner', () {
     bool check({
       bool supported = true,

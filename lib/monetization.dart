@@ -5,12 +5,15 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:google_mobile_ads/google_mobile_ads.dart';
 
-/// iOS-only internal TestFlight integration. Real ad units stay disabled.
+/// iOS monetization. Test ads are the default; signed release builds can opt in to their own AdMob unit.
 class Monetization extends ChangeNotifier {
   Monetization._();
   static final instance = Monetization._();
   static const _store = MethodChannel('de.juxilo.wermuss/monetization');
   static const testBannerId = 'ca-app-pub-3940256099942544/2934735716';
+  static const releaseAds = bool.fromEnvironment('JUXILO_RELEASE_ADS');
+  String? _bannerId;
+  String? get bannerId => _bannerId;
 
   bool get supported => !kIsWeb && Platform.isIOS;
 
@@ -38,7 +41,7 @@ class Monetization extends ChangeNotifier {
   bool get consentBusy => _consentBusy;
   bool get shouldCollectConsent => supported && _online && _adsConfigured &&
       _entitlementKnown && !_owned && !_consentBusy && !_consentChecked;
-  bool get showPreview => supported && _configurationKnown &&
+  bool get showPreview => !releaseAds && supported && _configurationKnown &&
       !_adsConfigured && _entitlementKnown && !_owned;
 
   bool get mayRequestAds => testAdsAllowed(
@@ -71,7 +74,11 @@ class Monetization extends ChangeNotifier {
     });
     try {
       final config = await _store.invokeMapMethod<String, dynamic>('configuration');
-      _adsConfigured = config?['adsConfigured'] == true;
+      _bannerId = selectBannerId(
+        production: releaseAds,
+        configuredProductionId: config?['productionBannerId'] as String?,
+      );
+      _adsConfigured = config?['adsConfigured'] == true && _bannerId != null;
       _online = config?['online'] == true;
       _configurationKnown = true;
       notifyListeners();
@@ -240,3 +247,13 @@ bool testAdsAllowed({
   required bool owned,
   required bool consentReady,
 }) => supported && online && configured && entitlementKnown && !owned && consentReady;
+
+/// Never fall back to a sample ad unit in a production build.
+@visibleForTesting
+String? selectBannerId({required bool production, String? configuredProductionId}) {
+  if (!production) return Monetization.testBannerId;
+  final id = configuredProductionId?.trim();
+  if (id == null || !RegExp(r'^ca-app-pub-\d+/\d+$').hasMatch(id) ||
+      id.startsWith('ca-app-pub-3940256099942544/')) return null;
+  return id;
+}

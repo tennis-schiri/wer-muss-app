@@ -4,7 +4,7 @@ import 'language.dart';
 import 'app_version.dart';
 import 'start_banner.dart' show PrivacyOptionsButton;
 
-/// Instructions and legal information for the internal test version, in DE/EN.
+/// Instructions and legal information in DE/EN.
 class AppInformationPage extends StatelessWidget {
   const AppInformationPage({super.key});
 
@@ -83,8 +83,8 @@ class AppInformationPage extends StatelessWidget {
             _InfoContent(children: [
               _InfoHeading(tr(context, 'Datenschutzhinweise', 'Privacy notice')),
               _InfoParagraph(tr(context,
-                "Geltungsbereich: native App „Punktlandung!“, interne iOS-Betaversion. Stand: 21. Dezember 2026.",
-                "Scope: native Punktlandung! app, internal iOS beta. Last updated: 21 December 2026.")),
+                "Geltungsbereich: native App „Punktlandung!“, iOS-Versionen einschließlich TestFlight. Stand: 22. Dezember 2026.",
+                "Scope: native Punktlandung! app, iOS versions including TestFlight. Last updated: 22 December 2026.")),
               const _InfoParagraph('https://juxilo.de/datenschutz.html'),
               _InfoSubheading(tr(context, "1. Verantwortlicher", "1. Controller")),
               _InfoParagraph(tr(context,
@@ -99,11 +99,11 @@ class AppInformationPage extends StatelessWidget {
                 "The selected language (DE or EN) and best scores (differences for each game mode and target time, plus separate random records) are stored locally on the device until changed, improved or removed by deleting the app data. The app does not require its own user account. Where personal data is involved, processing is necessary to provide the requested game (Article 6(1)(b) GDPR).")),
               _InfoSubheading(tr(context, "3. Werbung und Drittanbieter", "3. Advertising and third parties")),
               _InfoParagraph(tr(context,
-                "Diese interne Betaversion enthält Google Mobile Ads und die Google User Messaging Platform (UMP). Ohne eine konfigurierte AdMob-App wird lediglich eine lokale Testvorschau gezeigt. Bei eingerichteter AdMob-App werden ausschließlich Google-Testanzeigen auf dem Startbildschirm angefragt, wenn die Internetverbindung verfügbar ist, kein Werbefrei-Kauf vorliegt und UMP die erforderlichen Datenschutzeinstellungen geklärt hat. Es werden nicht personalisierte Anzeigen angefordert; die App fordert keinen Zugriff auf die Apple-Werbe-ID über ATT an.",
-                "This internal beta includes Google Mobile Ads and the Google User Messaging Platform (UMP). Without a configured AdMob app, only a local test preview appears. With AdMob configured, only Google test ads are requested on the welcome screen when online, no ad-free purchase exists and UMP has resolved the necessary privacy settings. The app requests non-personalized ads and does not request access to the Apple advertising identifier through ATT.")),
+                "Die App enthält Google Mobile Ads und die Google User Messaging Platform (UMP). Testversionen können Google-Testanzeigen verwenden; für die Veröffentlichung vorgesehene Builds können reguläre AdMob-Anzeigen verwenden. Werbung wird nur auf dem Startbildschirm angefragt, wenn die Internetverbindung verfügbar ist, kein Werbefrei-Kauf vorliegt und UMP die erforderlichen Datenschutzeinstellungen geklärt hat. Es werden nicht personalisierte Anzeigen angefordert; die App fordert keinen Zugriff auf die Apple-Werbe-ID über ATT an.",
+                "The app includes Google Mobile Ads and the Google User Messaging Platform (UMP). Test builds may use Google test ads; builds intended for release may use regular AdMob ads. Ads are only requested on the welcome screen when online, no ad-free purchase exists and UMP has resolved the necessary privacy settings. The app requests non-personalized ads and does not request access to the Apple advertising identifier through ATT.")),
               _InfoParagraph(tr(context,
-                "Google kann zur Einwilligungsverwaltung, Anzeigenauslieferung, Messung und Sicherheit technische Daten wie IP-Adresse, ungefähren Standort, Gerätekennungen, Leistungs- und Diagnosedaten, Anzeigeninformationen und Interaktionen verarbeiten. Soweit erforderlich erfolgt die Verarbeitung auf Grundlage deiner Einwilligung (Art. 6 Abs. 1 lit. a DSGVO). Berührungsereignisse, Spielzeiten und Bestwerte werden nicht für Werbung übermittelt. Du kannst deine Werbe-Datenschutzeinstellungen ändern beziehungsweise eine Einwilligung widerrufen, wenn UMP den entsprechenden Dialog bereitstellt. Informationen zu Empfängern, Speicherdauer und internationalen Übermittlungen: https://policies.google.com/privacy. Die tatsächliche SDK-Datenverarbeitung und Store-Datenschutzangaben sind vor öffentlicher Freigabe erneut zu prüfen.",
-                "Google may process technical data such as IP addresses, approximate location, device identifiers, performance and diagnostics, advertising information and interactions for consent management, ad delivery, measurement and security. Where required, processing is based on your consent (Article 6(1)(a) GDPR). Gameplay touch events, timing and best scores are not sent for advertising. You can change ad privacy choices or withdraw consent when UMP provides the relevant dialog. Information about recipients, retention and international transfers: https://policies.google.com/privacy. Actual SDK data processing and store disclosures must be reviewed again before public release.")),
+                "Google kann zur Einwilligungsverwaltung, Anzeigenauslieferung, Messung und Sicherheit technische Daten wie IP-Adresse, ungefähren Standort, Gerätekennungen, Leistungs- und Diagnosedaten, Anzeigeninformationen und Interaktionen verarbeiten. Soweit erforderlich erfolgt die Verarbeitung auf Grundlage deiner Einwilligung (Art. 6 Abs. 1 lit. a DSGVO). Berührungsereignisse, Spielzeiten und Bestwerte werden nicht für Werbung übermittelt. Du kannst deine Werbe-Datenschutzeinstellungen ändern beziehungsweise eine Einwilligung widerrufen, wenn UMP den entsprechenden Dialog bereitstellt. Informationen zu Empfängern, Speicherdauer und internationalen Übermittlungen: https://policies.google.com/privacy.",
+                "Google may process technical data such as IP addresses, approximate location, device identifiers, performance and diagnostics, advertising information and interactions for consent management, ad delivery, measurement and security. Where required, processing is based on your consent (Article 6(1)(a) GDPR). Gameplay touch events, timing and best scores are not sent for advertising. You can change ad privacy choices or withdraw consent when UMP provides the relevant dialog. Information about recipients, retention and international transfers: https://policies.google.com/privacy.")),
               const PrivacyOptionsButton(),
               _InfoSubheading(tr(context, "4. Apple In-App-Kauf", "4. Apple in-app purchase")),
               _InfoParagraph(tr(context,

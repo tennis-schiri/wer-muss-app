@@ -7,7 +7,7 @@ import 'language.dart';
 import 'monetization.dart';
 
 /// The only ad placement: separated from the start button and never on the
-/// active play screen. Uses Google's test banner unit only.
+/// active play screen. Test or production unit is selected at build time.
 class StartBanner extends StatefulWidget {
   const StartBanner({super.key});
   @override
@@ -98,8 +98,10 @@ class _StartBannerState extends State<StartBanner> {
       if (!_onWelcome || !_fits) _attemptedBanner = false;
       return;
     }
+    final id = _mon.bannerId;
+    if (id == null) return;
     final ad = BannerAd(
-      adUnitId: Monetization.testBannerId,
+      adUnitId: id,
       size: AdSize.banner,
       request: const AdRequest(nonPersonalizedAds: true),
       listener: BannerAdListener(
@@ -231,7 +233,7 @@ class _PurchaseDialogState extends State<_PurchaseDialog> {
         return tr(context, 'Kauf konnte nicht bestätigt werden. Bitte erneut versuchen.', 'Purchase could not be verified. Please try again.');
     }
     if (!_mon.online) return tr(context, 'Für Kauf und Wiederherstellung ist eine Internetverbindung erforderlich.', 'Purchases and restoration require an internet connection.');
-    if (_mon.price == null) return tr(context, 'Das Testprodukt ist im App Store derzeit nicht verfügbar.', 'The test product is currently unavailable in the App Store.');
+    if (_mon.price == null) return tr(context, 'Der Kauf ist im App Store derzeit nicht verfügbar.', 'The purchase is currently unavailable in the App Store.');
     return tr(context, 'Einmal kaufen, dauerhaft ohne Werbung spielen. Keine Abos.', 'Pay once and play without ads permanently. No subscriptions.');
   }
 

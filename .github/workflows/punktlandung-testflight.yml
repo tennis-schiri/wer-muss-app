@@ -3,6 +3,11 @@ name: Punktlandung! – TestFlight
 # Explicit dispatch only; never release or submit for review.
 on:
   workflow_dispatch:
+    inputs:
+      production_ads:
+        description: 'Release candidate: own AdMob unit (configure test device before testing)'
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -49,8 +54,10 @@ jobs:
       - name: Unit and widget tests
         run: flutter test
       - name: Configure iOS project
+        env:
+          JUXILO_RELEASE_ADS: ${{ inputs.production_ads }}
         run: |
-          flutter build ios --config-only --release --no-codesign --build-name=1.0 --build-number="$GITHUB_RUN_NUMBER"
+          flutter build ios --config-only --release --no-codesign --build-name=1.0 --build-number="$GITHUB_RUN_NUMBER" --dart-define=JUXILO_RELEASE_ADS="$JUXILO_RELEASE_ADS"
           (cd ios && pod install --deployment)
       - name: Archive and upload to App Store Connect
         shell: bash
