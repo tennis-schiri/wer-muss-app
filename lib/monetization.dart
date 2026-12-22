@@ -201,10 +201,18 @@ class Monetization extends ChangeNotifier {
     }
   }
 
+  Future<InitializationStatus> _initializeAds() async {
+    // Keep ad content suitable for the app's general-audience age rating.
+    await MobileAds.instance.updateRequestConfiguration(
+      RequestConfiguration(maxAdContentRating: MaxAdContentRating.g),
+    );
+    return MobileAds.instance.initialize();
+  }
+
   Future<bool> prepareAds() async {
     if (!mayRequestAds) return false;
     try {
-      _adsInitialization ??= MobileAds.instance.initialize();
+      _adsInitialization ??= _initializeAds();
       await _adsInitialization!.timeout(const Duration(seconds: 20));
       return mayRequestAds;
     } catch (_) {
