@@ -441,12 +441,12 @@ class _GamePageState extends State<GamePage> with WidgetsBindingObserver {
     final result = _result;
     if (_target == null) return tr(context, 'Gültige Zielzeit eingeben.', 'Enter a valid target time.');
     if (_running) return _playMode == PlayMode.tap
-        ? tr(context, 'Tippe zur Zielzeit auf STOPP.', 'Tap STOP at the target time.')
-        : tr(context, 'Finger halten! Nicht zu früh loslassen.',
-            'Keep holding! Don’t release too early.');
+        ? tr(context, 'Bei der Zielzeit STOPP tippen.', 'Tap STOP at the target time.')
+        : tr(context, 'Finger bis zur Zielzeit halten.',
+            'Keep holding until the target time.');
     if (result == null) return _playMode == PlayMode.tap
-        ? tr(context, 'Tippe auf START und zur Zielzeit auf STOPP.', 'Tap START, then STOP at the target time.')
-        : tr(context, 'Auflegen, halten und zur Zielzeit loslassen.',
+        ? tr(context, 'Mit START beginnen. Bei der Zielzeit stoppen.', 'Tap START, then stop at the target time.')
+        : tr(context, 'Auflegen. Halten. Bei der Zielzeit loslassen.',
             'Press, hold and release at the target time.');
     if (result.cancelled) return tr(context, 'Abgebrochen – leider verloren!', 'Interrupted – round lost!');
     if (result.lost) return tr(context, 'Zu früh losgelassen – verloren!', 'Released too early – round lost!');
@@ -486,7 +486,7 @@ class _GamePageState extends State<GamePage> with WidgetsBindingObserver {
             : tr(context, 'FINGER AUFLEGEN & HALTEN', 'PRESS & HOLD'));
     final buttonFace = AnimatedContainer(
       duration: const Duration(milliseconds: 120),
-      height: 112,
+      height: 94,
       alignment: Alignment.center,
       decoration: BoxDecoration(
         color: disabled ? panel : fill,
@@ -535,46 +535,63 @@ class _GamePageState extends State<GamePage> with WidgetsBindingObserver {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                  Text(tr(context, 'SPIELMODUS', 'GAME MODE'),
-                      style: const TextStyle(color: lavender, fontWeight: FontWeight.w800)),
-                  const SizedBox(height: 4),
-                  Wrap(
-                    spacing: 7, runSpacing: 4,
+                  _OptionHeading(tr(context, 'SPIELMODUS', 'GAME MODE')),
+                  const SizedBox(height: 5),
+                  Row(
+                    key: const Key('game-mode-row'),
                     children: [
-                      ChoiceChip(
-                        key: const Key('mode-tap'),
-                        label: Text(tr(context, 'Start & Stopp', 'Start & stop')),
+                      Expanded(child: _GameOption(
+                        optionKey: const Key('mode-tap'),
+                        label: tr(context, 'Start & Stopp', 'Start & stop'),
                         selected: _playMode == PlayMode.tap,
-                        onSelected: _running ? null : (_) => _selectPlayMode(PlayMode.tap),
-                      ),
-                      ChoiceChip(
-                        key: const Key('mode-hold'),
-                        label: Text(tr(context, 'Halten & Loslassen', 'Hold & release')),
+                        onPressed: _running ? null : () => _selectPlayMode(PlayMode.tap),
+                      )),
+                      const SizedBox(width: 6),
+                      Expanded(child: _GameOption(
+                        optionKey: const Key('mode-hold'),
+                        label: tr(context, 'Halten & Loslassen', 'Hold & release'),
                         selected: _playMode == PlayMode.hold,
-                        onSelected: _running ? null : (_) => _selectPlayMode(PlayMode.hold),
-                      ),
+                        onPressed: _running ? null : () => _selectPlayMode(PlayMode.hold),
+                      )),
                     ],
                   ),
-                  const SizedBox(height: 8),
-                  Text(tr(context, 'ZIELZEIT', 'TARGET TIME'),
-                      style: const TextStyle(color: lavender, fontWeight: FontWeight.w800)),
-                  const SizedBox(height: 8),
-                  Wrap(
-                    spacing: 7, runSpacing: 4,
+                  const SizedBox(height: 12),
+                  _OptionHeading(tr(context, 'ZIELZEIT', 'TARGET TIME')),
+                  const SizedBox(height: 5),
+                  Row(
+                    key: const Key('target-time-row'),
                     children: [
-                      for (final t in [50, 100, 150])
-                        ChoiceChip(label: Text('${t ~/ 10} s'),
-                          selected: _mode == TargetMode.preset && target == t,
-                          onSelected: _running ? null : (_) => _select(TargetMode.preset, t)),
-                      ChoiceChip(
-                        key: const Key('random'),
-                        label: Text(tr(context, 'Zufall', 'Random')),
-                        selected: _mode == TargetMode.random,
-                        onSelected: _running ? null : (_) => _newRandom()),
-                      ChoiceChip(
-                        label: Text(tr(context, 'Eigene', 'Custom')),
-                        selected: _mode == TargetMode.custom,
-                        onSelected: _running ? null : (_) => _select(TargetMode.custom, parseTarget(_custom.text))),
+                      for (final t in [50, 100, 150]) ...[
+                        Expanded(
+                          flex: 5,
+                          child: _GameOption(
+                            optionKey: Key('target-${t ~/ 10}'),
+                            label: '${t ~/ 10} s',
+                            selected: _mode == TargetMode.preset && target == t,
+                            onPressed: _running ? null : () => _select(TargetMode.preset, t),
+                          ),
+                        ),
+                        const SizedBox(width: 5),
+                      ],
+                      Expanded(
+                        flex: 7,
+                        child: _GameOption(
+                          optionKey: const Key('random'),
+                          label: tr(context, 'Zufall', 'Random'),
+                          selected: _mode == TargetMode.random,
+                          onPressed: _running ? null : _newRandom,
+                        ),
+                      ),
+                      const SizedBox(width: 5),
+                      Expanded(
+                        flex: 7,
+                        child: _GameOption(
+                          optionKey: const Key('target-custom'),
+                          label: tr(context, 'Eigene', 'Custom'),
+                          selected: _mode == TargetMode.custom,
+                          onPressed: _running ? null : () => _select(TargetMode.custom, parseTarget(_custom.text)),
+                        ),
+                      ),
                     ],
                   ),
                   if (_mode == TargetMode.custom) ...[
@@ -637,16 +654,35 @@ class _GamePageState extends State<GamePage> with WidgetsBindingObserver {
                           fontWeight: FontWeight.w900, fontFeatures: [FontFeature.tabularFigures()])),
                   ),
                   ConstrainedBox(
-                    constraints: const BoxConstraints(minHeight: 44),
-                    child: Center(child: Text(_status, textAlign: TextAlign.center,
-                        style: TextStyle(fontSize: 15, color: result?.lost == true ? coral : Colors.white))),
+                    constraints: const BoxConstraints(minHeight: 40),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 3),
+                      child: Center(
+                        child: Text(
+                          _status,
+                          key: const Key('game-status'),
+                          textAlign: TextAlign.center,
+                          style: TextStyle(
+                            fontSize: 13,
+                            height: 1.35,
+                            fontWeight: FontWeight.w500,
+                            color: result?.lost == true ? coral
+                                : _running ? mint
+                                : const Color(0xFFC7C3D9),
+                          ),
+                        ),
+                      ),
+                    ),
                   ),
                   CheckboxListTile(
                     dense: true,
                     contentPadding: EdgeInsets.zero,
                     value: _blind,
                     onChanged: _running ? null : (value) => setState(() => _blind = value ?? false),
-                    title: Text(tr(context, 'Blindmodus – Uhr verbergen', 'Blind mode – hide the clock')),
+                    title: Text(
+                      tr(context, 'Blindmodus – Uhr verbergen', 'Blind mode – hide the clock'),
+                      style: const TextStyle(fontSize: 14),
+                    ),
                   ),
                   if (_playMode == PlayMode.tap)
                     Semantics(
@@ -687,7 +723,7 @@ class _GamePageState extends State<GamePage> with WidgetsBindingObserver {
                           : differenceText,
                         color: result?.lost == true ? coral : mint)),
                     const SizedBox(width: 8),
-                    Expanded(child: _Metric(label: tr(context, 'BESTWERT', 'BEST'),
+                    Expanded(child: _Metric(key: const Key('best-metric'), label: tr(context, 'BESTWERT', 'BEST'),
                         value: record == null ? '–' : '${_decimal(record / 1000000, decimals)} s',
                         color: lavender)),
                   ]),
@@ -700,6 +736,73 @@ class _GamePageState extends State<GamePage> with WidgetsBindingObserver {
       ),
     );
   }
+}
+
+class _OptionHeading extends StatelessWidget {
+  const _OptionHeading(this.label);
+  final String label;
+
+  @override
+  Widget build(BuildContext context) => Text(
+    label,
+    style: const TextStyle(
+      color: lavender,
+      fontSize: 12,
+      fontWeight: FontWeight.w800,
+      letterSpacing: .8,
+    ),
+  );
+}
+
+/// Compact, full-width selector: the label never wraps to another row.
+/// The fixed 44-point target and selection semantics remain available on
+/// smaller devices; only the label scales down if necessary.
+class _GameOption extends StatelessWidget {
+  const _GameOption({
+    required this.optionKey,
+    required this.label,
+    required this.selected,
+    required this.onPressed,
+  });
+
+  final Key optionKey;
+  final String label;
+  final bool selected;
+  final VoidCallback? onPressed;
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+    selected: selected,
+    child: SizedBox(
+      height: 44,
+      child: FilledButton(
+        key: optionKey,
+        onPressed: onPressed,
+        style: FilledButton.styleFrom(
+          backgroundColor: selected ? lavender : panel,
+          foregroundColor: selected ? night : Colors.white,
+          disabledBackgroundColor: selected ? lavender : panel,
+          disabledForegroundColor: selected ? night.withValues(alpha: .64)
+              : const Color(0xFF88849E),
+          minimumSize: Size.zero,
+          padding: const EdgeInsets.symmetric(horizontal: 5),
+          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+          visualDensity: VisualDensity.standard,
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(9)),
+          side: BorderSide(color: selected ? lavender : const Color(0xFF45435F)),
+        ),
+        child: FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Text(
+            label,
+            maxLines: 1,
+            softWrap: false,
+            style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700),
+          ),
+        ),
+      ),
+    ),
+  );
 }
 
 class _Metric extends StatelessWidget {

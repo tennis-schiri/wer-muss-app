@@ -165,7 +165,7 @@ void main() {
 
     final tapMode = find.byKey(const Key('mode-tap'));
     final holdMode = find.byKey(const Key('mode-hold'));
-    expect(tester.widget<ChoiceChip>(tapMode).selected, isTrue);
+    expect(tester.widget<FilledButton>(tapMode).style?.backgroundColor?.resolve({}), lavender);
     final startStop = find.byKey(const Key('start-stop'));
     await reveal(tester, startStop);
     await tester.pumpAndSettle();
@@ -174,7 +174,7 @@ void main() {
     await tester.tap(startStop);
     await tester.pump();
     expect(find.text('STOPP'), findsOneWidget);
-    expect(tester.widget<ChoiceChip>(holdMode).onSelected, isNull);
+    expect(tester.widget<FilledButton>(holdMode).onPressed, isNull);
     await tester.pump(const Duration(milliseconds: 100));
     expect(find.text('STOPP'), findsOneWidget);
     await tester.tap(startStop);
@@ -218,6 +218,65 @@ void main() {
     await tester.tap(next);
     await tester.pumpAndSettle();
     expect(tester.widget<Text>(display).data, isNot(targetBefore));
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('game options stay in one row on narrow phones in DE and EN', (tester) async {
+    addTearDown(() {
+      tester.view.resetPhysicalSize();
+      tester.view.resetDevicePixelRatio();
+      tester.view.resetPadding();
+      appLanguage.value = 'de';
+    });
+    tester.view.devicePixelRatio = 1.0;
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.padding = const FakeViewPadding(top: 47, bottom: 34);
+    appLanguage.value = 'de';
+    await tester.pumpWidget(const PunktlandungApp());
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('play')));
+    await tester.pumpAndSettle();
+
+    void checkRow(List<String> keys, double width) {
+      final rects = keys.map((key) => tester.getRect(find.byKey(Key(key)))).toList();
+      for (var i = 0; i < rects.length; i++) {
+        expect(rects[i].center.dy, closeTo(rects.first.center.dy, .01));
+        expect(rects[i].height, greaterThanOrEqualTo(44));
+        expect(rects[i].left, greaterThanOrEqualTo(0));
+        expect(rects[i].right, lessThanOrEqualTo(width));
+        if (i > 0) expect(rects[i - 1].right, lessThanOrEqualTo(rects[i].left));
+      }
+    }
+
+    for (final size in [const Size(390, 844), const Size(320, 568)]) {
+      tester.view.physicalSize = size;
+      for (final language in ['de', 'en']) {
+        appLanguage.value = language;
+        await tester.pumpAndSettle();
+        checkRow(['mode-tap', 'mode-hold'], size.width);
+        checkRow(['target-5', 'target-10', 'target-15', 'random', 'target-custom'], size.width);
+        final status = tester.widget<Text>(find.byKey(const Key('game-status')));
+        expect(status.style?.fontSize, 13);
+        expect(status.textAlign, TextAlign.center);
+        if (size.height == 844) {
+          expect(tester.getRect(find.byKey(const Key('difference-metric'))).bottom,
+              lessThanOrEqualTo(size.height - 34));
+          expect(tester.getRect(find.byKey(const Key('best-metric'))).bottom,
+              lessThanOrEqualTo(size.height - 34));
+        }
+        expect(tester.takeException(), isNull);
+      }
+    }
+
+    await tester.tap(find.byKey(const Key('mode-hold')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('hold')), findsOneWidget);
+    await tester.tap(find.byKey(const Key('target-5')));
+    await tester.pumpAndSettle();
+    expect(find.text('5.0 s'), findsOneWidget);
+    await tester.tap(find.byKey(const Key('target-custom')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('custom')), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
