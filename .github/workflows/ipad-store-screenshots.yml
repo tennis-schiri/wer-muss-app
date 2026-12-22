@@ -1,0 +1,66 @@
+name: iPad App Store screenshots
+on:
+  push:
+    branches:
+      - ci/ipad-store-screenshots
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  screenshots:
+    runs-on: macos-26
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - app: wer-muss
+            directory: .
+            bundle: de.juxilo.wermuss
+            build: "35"
+          - app: punktlandung
+            directory: apps/punktlandung
+            bundle: de.juxilo.punktlandung
+            build: "9"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: "3.50.3"
+          channel: stable
+          cache: true
+      - name: Build native iPad simulator app
+        working-directory: ${{ matrix.directory }}
+        run: |
+          flutter pub get
+          flutter build ios --simulator --debug --build-name=1.0.0 --build-number=${{ matrix.build }} --dart-define=JUXILO_RELEASE_ADS=true
+      - name: Capture actual app on 13-inch iPad simulator
+        working-directory: ${{ matrix.directory }}
+        env:
+          BUNDLE: ${{ matrix.bundle }}
+          APP: ${{ matrix.app }}
+        run: |
+          set -euo pipefail
+          xcrun simctl list devices available
+          UDID="$(xcrun simctl list devices available -j | python3 -c 'import json,sys; d=json.load(sys.stdin)["devices"]; print(next(v["udid"] for k,vs in reversed(list(d.items())) for v in vs if "iPad Pro" in v["name"] and ("13-inch" in v["name"] or "13 inch" in v["name"])))')"
+          echo "Simulator: $UDID"
+          xcrun simctl boot "$UDID" || true
+          xcrun simctl bootstatus "$UDID" -b
+          xcrun simctl status_bar "$UDID" override --time "9:41" --dataNetwork wifi --wifiMode active --wifiBars 3 --batteryState unplugged --batteryLevel 100
+          mkdir -p "$RUNNER_TEMP/store-screenshots"
+          for locale in de_DE en_US; do
+            lang="${locale%%_*}"
+            xcrun simctl uninstall "$UDID" "$BUNDLE" || true
+            xcrun simctl install "$UDID" build/ios/iphonesimulator/Runner.app
+            xcrun simctl launch "$UDID" "$BUNDLE" -AppleLanguages "($lang)" -AppleLocale "$locale"
+            sleep 12
+            out="$RUNNER_TEMP/store-screenshots/$APP-$lang-ipad13.png"
+            xcrun simctl io "$UDID" screenshot "$out"
+            sips -g pixelWidth -g pixelHeight "$out"
+            xcrun simctl terminate "$UDID" "$BUNDLE" || true
+          done
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.app }}-ipad13-store-screenshots
+          path: ${{ runner.temp }}/store-screenshots/*.png
+          if-no-files-found: error
