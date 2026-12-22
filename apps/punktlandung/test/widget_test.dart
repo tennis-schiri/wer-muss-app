@@ -24,6 +24,15 @@ void main() {
       expect(tester.widget<Text>(title).data, 'PUNKTLANDUNG!');
       expect(tester.widget<Text>(title).maxLines, 1);
       expect(find.text('JUXILO'), findsNothing);
+      final version = find.byKey(const Key('app-version-text'));
+      for (final language in ['de', 'en']) {
+        appLanguage.value = language;
+        await tester.pumpAndSettle();
+        expect(tester.getRect(version).bottom, lessThanOrEqualTo(size.height));
+        expect(tester.getRect(version).top, greaterThanOrEqualTo(0));
+      }
+      appLanguage.value = 'de';
+      await tester.pumpAndSettle();
       final play = find.byKey(const Key('play'));
       await tester.ensureVisible(play);
       await tester.pumpAndSettle();
