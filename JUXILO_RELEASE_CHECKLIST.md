@@ -25,6 +25,13 @@ Stand: 22.12.2026, nach erneuter Prüfung der Store- und AdMob-Einstellungen (vo
 - AdMob live geprüft: Konto genehmigt, Zahlungsprofil vollständig; beide iOS-Apps vorhanden, je ein aktiver Anzeigenblock; App-IDs stimmen mit den beiden Info.plist-Dateien überein. Beide Apps: Überprüfung nötig, Anzeigenbereitstellung begrenzt, Store-Verknüpfung noch ausstehend. Die veröffentlichte EU-Einwilligungsmitteilung (DE + eine weitere Sprache) ist beiden iOS-Apps zugeordnet; Datenschutz-URL stimmt. https://juxilo.de/app-ads.txt ist live erreichbar, mit der korrekten Publisher-ID. Marketing- und Support-URLs https://juxilo.de/ für DE/EN beider Apps in ASC geprüft. Die öffentliche Datenschutzerklärung enthält beide nativen Apps; tatsächliche Hosting-Log-Aufbewahrungsfrist noch bestätigen (Website-Abschnitt enthält offenen Hinweis). Keine AdMob-Testgeräte registriert; sichere Testkonfiguration vor einem Produktionsanzeigen-Test einrichten. Store-Verknüpfung und app-ads.txt-Verifizierung nach Veröffentlichung nachholen.
 - Nach Abnahme und ausdrücklicher Freigabe: finalen Build auswählen, ersten In-App-Kauf anhängen und zur App Review einreichen. Eine Einreichung ist keine sofortige Store-Freigabe; Apple bestimmt den Prüfzeitpunkt. Beide App-Versionen wurden in App Store Connect auf manuelle Veröffentlichung umgestellt und gespeichert, damit beide nach ihrer jeweiligen Freigabe gemeinsam veröffentlicht werden können. Keine Vorlage zur Prüfung eingereicht.
 
+## Nächstes Update – Weitere JUXILO-Apps
+- Nach der Erstveröffentlichung beiden nativen Apps eine deutsch-/englischsprachige Seite „Weitere JUXILO-Apps“ / „More JUXILO apps“ hinzufügen, erreichbar über das (i)-Menü, mit Icon, Titel, Kurzbeschreibung und direktem App-Store-Link zur jeweils anderen App.
+- Wer muss?! (Apple-ID 6849894337): https://apps.apple.com/app/id6849894337
+- Punktlandung! (Apple-ID 6850179278): https://apps.apple.com/app/id6850179278
+- Links sind aus den bestehenden Apple-IDs abgeleitet und erst nach Store-Freigabe als öffentliche Produktseiten zu verifizieren. Bis dahin nicht als verfügbar bewerben.
+- Store-Links ohne Trackingparameter bzw. Werbe-SDK öffnen; keine automatische Weiterleitung. Für weitere spätere JUXILO-Apps erweiterbar. Keine Änderung der laufenden Erstveröffentlichungs-Builds.
+
 Offizielle Referenzen:
 - https://developer.apple.com/help/app-store-connect/manage-submissions-to-app-review/submit-an-app/
 - https://developer.apple.com/help/app-store-connect/manage-in-app-purchases/submit-in-app-purchases-for-review/
