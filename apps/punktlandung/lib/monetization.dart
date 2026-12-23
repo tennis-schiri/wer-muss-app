@@ -30,6 +30,20 @@ class Monetization extends ChangeNotifier {
   bool _storeBusy = false;
   bool _priceBusy = false;
   String? _price;
+  int _entitlementRevision = 0;
+  String _adEvent = 'Waiting';
+
+  // Test-build diagnostics only; never includes identifiers or user data.
+  String get adDiagnostic => '$_adEvent | online=$_online | '
+      'configured=$_adsConfigured | verified=$_entitlementKnown | '
+      'owned=$_owned | consent=$_consentChecked/$_canRequestAds';
+
+  void reportAdEvent(String event) {
+    if (_adEvent == event) return;
+    _adEvent = event;
+    debugPrint('JUXILO ads: $event');
+    notifyListeners();
+  }
   Future<InitializationStatus>? _adsInitialization;
 
   bool get online => _online;
@@ -67,6 +81,7 @@ class Monetization extends ChangeNotifier {
         }
       } else if (call.method == 'entitlementChanged' &&
           call.arguments is bool) {
+        _entitlementRevision++;
         _owned = call.arguments as bool;
         _entitlementKnown = true;
         notifyListeners();
@@ -101,13 +116,16 @@ class Monetization extends ChangeNotifier {
   }
 
   Future<void> refreshEntitlement() async {
-    if (!supported) return;
+    if (!supported || _storeBusy) return;
+    final revision = ++_entitlementRevision;
     try {
       final result = await _store.invokeMethod<bool>('isOwned');
-      if (result != null) {
+      if (result != null && revision == _entitlementRevision && !_storeBusy) {
+        final wasOwned = _owned;
         _owned = result;
         _entitlementKnown = true;
         notifyListeners();
+        if (wasOwned && !result) unawaited(refreshPrice());
       }
     } catch (_) {
       // Keep the last StoreKit-verified state; no ads on unknown entitlement.
@@ -135,16 +153,26 @@ class Monetization extends ChangeNotifier {
         _consentBusy || !onWelcomeScreen()) return;
     _consentBusy = true;
     _canRequestAds = false;
+    reportAdEvent('Checking consent');
     notifyListeners();
     try {
       final update = Completer<bool>();
       ConsentInformation.instance.requestConsentInfoUpdate(
         ConsentRequestParameters(),
         () { if (!update.isCompleted) update.complete(true); },
-        (error) { if (!update.isCompleted) update.complete(false); },
+        (error) {
+          reportAdEvent('Consent update error ${error.errorCode}');
+          if (!update.isCompleted) update.complete(false);
+        },
       );
-      if (!await update.future.timeout(const Duration(seconds: 15),
-          onTimeout: () => false)) return;
+      if (!await update.future.timeout(const Duration(seconds: 30),
+          onTimeout: () {
+            reportAdEvent('Consent update timeout');
+            return false;
+          })) {
+        await _recoverConsent();
+        return;
+      }
       if (!_online || _owned || !onWelcomeScreen()) return;
       _privacyRequired = await ConsentInformation.instance
           .getPrivacyOptionsRequirementStatus() ==
@@ -152,20 +180,38 @@ class Monetization extends ChangeNotifier {
       if (!_online || _owned || !onWelcomeScreen()) return;
       final form = Completer<bool>();
       await ConsentForm.loadAndShowConsentFormIfRequired((error) {
+        if (error != null) reportAdEvent('Consent form error ${error.errorCode}');
         if (!form.isCompleted) form.complete(error == null);
       });
       if (!await form.future.timeout(const Duration(minutes: 5),
-          onTimeout: () => false)) return;
+          onTimeout: () => false)) {
+        await _recoverConsent();
+        return;
+      }
       _privacyRequired = await ConsentInformation.instance
           .getPrivacyOptionsRequirementStatus() ==
           PrivacyOptionsRequirementStatus.required;
       _canRequestAds = await ConsentInformation.instance.canRequestAds();
       _consentChecked = true;
-    } catch (_) {
-      _canRequestAds = false;
+      reportAdEvent(_canRequestAds ? 'Consent ready' : 'Ads not permitted by UMP');
+    } catch (error) {
+      reportAdEvent('Consent exception ${error.runtimeType}');
+      await _recoverConsent();
     } finally {
       _consentBusy = false;
       notifyListeners();
+    }
+  }
+
+  // UMP can retain valid permission from an earlier session. Never bypass it.
+  Future<void> _recoverConsent() async {
+    try {
+      _canRequestAds = await ConsentInformation.instance.canRequestAds();
+      _consentChecked = _canRequestAds;
+      if (_canRequestAds) reportAdEvent('Existing consent accepted by UMP');
+    } catch (_) {
+      _canRequestAds = false;
+      _consentChecked = false;
     }
   }
 
@@ -212,10 +258,12 @@ class Monetization extends ChangeNotifier {
   Future<bool> prepareAds() async {
     if (!mayRequestAds) return false;
     try {
+      reportAdEvent('Initializing ads');
       _adsInitialization ??= _initializeAds();
-      await _adsInitialization!.timeout(const Duration(seconds: 20));
+      await _adsInitialization!.timeout(const Duration(seconds: 45));
       return mayRequestAds;
-    } catch (_) {
+    } catch (error) {
+      reportAdEvent('Ad SDK init error ${error.runtimeType}');
       _adsInitialization = null;
       return false;
     }
@@ -224,6 +272,7 @@ class Monetization extends ChangeNotifier {
   Future<String> purchase({required bool restore}) async {
     if (!supported || !_online || _storeBusy) return 'unavailable';
     _storeBusy = true;
+    _entitlementRevision++;
     notifyListeners();
     try {
       final result = await _store.invokeMethod<String>(restore ? 'restore' : 'buy');
@@ -244,6 +293,11 @@ class Monetization extends ChangeNotifier {
     }
   }
 }
+
+/// Bound retries to four attempts with increasing delays.
+@visibleForTesting
+Duration? bannerRetryDelay(int attempt) => attempt < 0 || attempt >= 4
+    ? null : Duration(seconds: 10 * (1 << attempt));
 
 /// All gates must pass; used by both the banner and its tests.
 @visibleForTesting
