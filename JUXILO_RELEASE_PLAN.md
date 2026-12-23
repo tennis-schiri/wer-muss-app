@@ -76,6 +76,17 @@ Die Entscheidung gilt zunächst nur für diese beiden Apps; die anderen JUXILO-A
 - [ ] Nur Testanzeigen in den Beta-Varianten; separate Sandbox-Kaufprodukte für die Beta-Bundle-IDs einrichten und testen. Produktive Werbefrei-Käufe bleiben den offiziellen Apps zugeordnet.
 - [ ] Version 1.1 zuerst in den Beta-Apps testen; vor Store-Einreichung zusätzlich den regulären Produktionsbuild über TestFlight bzw. geeignete Geräte-QA abnehmen.
 
+### Werbefrei-Geschenkcodes für beide offiziellen iOS-Apps (beschlossen 23.12.2026)
+
+**Status: geplant; erst nach Veröffentlichung und Freigabe des jeweiligen Werbefrei-In-App-Kaufs umsetzen.**
+
+- [ ] In App Store Connect je App ein kostenloses Angebot (Free Offer) für den bestehenden dauerhaften Werbefrei-Kauf anlegen: Wer muss?! und Punktlandung!
+- [ ] Codes für Micha selbst, Familie und Freunde bereitstellen; Anzahl und Gültigkeit nach Bedarf festlegen. Bevorzugt private Custom Codes mit begrenzter Einlösungszahl und kurzer Laufzeit für den kleinen Empfängerkreis (Apple verlangt bei zufällig generierten Einmalcodes mindestens 500 pro Charge). Codes nicht öffentlich in GitHub oder auf der Website ablegen.
+- [ ] Auf den regulären App-Store-Versionen mit privatem Apple-Account einlösen, dauerhafte Werbefreiheit und Kaufwiederherstellung testen. Sandbox-Käufe und Beta-Apps bleiben getrennt. Auch zukünftige Interstitials müssen durch die Freischaltung deaktiviert sein.
+- [ ] Regulärer Preis bleibt 1,99 € pro App; keine Änderung an den laufenden Einreichungen, keine versteckte Entwicklerfreischaltung und kein neuer Build allein für die Code-Erstellung vorgesehen.
+
+Apple-Dokumentation: [Angebotscodes für In-App-Käufe](https://developer.apple.com/help/app-store-connect/manage-in-app-purchases/create-offer-codes-for-in-app-purchases/).
+
 ## 3. Gib weiter! – dritte Veröffentlichung (siebtes JUXILO-Produkt)
 
 Priorität **P3 / nach Punktlandung!**.
