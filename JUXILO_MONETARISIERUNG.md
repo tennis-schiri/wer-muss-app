@@ -1,7 +1,7 @@
 # JUXILO – Monetarisierung und Release-Regeln
 
-**Entscheidung:** aktualisiert am 19.12.2026  
-**Status:** Produktentscheidung getroffen; erste native Testbanner-Integration vorhanden, Produktionsanzeigen und Werbefrei-Kauf noch nicht freigegeben.  
+**Entscheidung:** aktualisiert am 23.12.2026  
+**Status:** Version 1.0 beider iOS-Apps am 23.12.2026 erneut eingereicht; Sandbox-Kauf erfolgreich bestätigt, tatsächliche Werbeauslieferung noch zu prüfen. Version 1.1: zusätzliche Interstitials für Wer muss?! und Punktlandung! beschlossen, noch nicht umgesetzt.  
 **Geltungsbereich:** Wer muss?!, Punktlandung!, Fingerchaos, Nicht kleckern!, Nur noch einmal!, Völlig daneben!, Gib weiter! (native iOS-/Android-Apps). Die Browser-Demos auf `demo.juxilo.de` bleiben ohne Werbung.
 
 ## Geschäftsmodell
@@ -18,8 +18,21 @@
 - Für alle sieben Apps: Startbildschirm und optional ein fest reservierter Bannerbereich unterhalb des Spielfelds. Keine Überlagerung, kein Layoutsprung, ausreichend Abstand zu Spielflächen und Bedienelementen; auf zu kleinen Displays und bei erhöhtem Risiko versehentlicher Klicks ausblenden. Die Platzierung im Spiel ist eine Produktvorgabe unter Vorbehalt der AdMob-/Store-Regeln und erfolgreicher UX-Tests, keine bereits implementierte Freigabe.
 - Wer muss?! und Punktlandung!: Multitouch-/Halteflächen und Neustart-Tasten müssen ausreichend Abstand zur Anzeige haben; im Zweifel nur Start-/Menübanner.
 - Fingerchaos, Nicht kleckern!, Nur noch einmal!, Völlig daneben! und Gib weiter!: dieselben Regeln; insbesondere keine Werbung, die beim Weiterreichen des Geräts zu unbeabsichtigten Klicks führt.
-- Interstitial- oder Rewarded-Ads werden **nicht** im ersten Release eingesetzt. Später nur nach bewusstem Produktentscheid und erneutem UX-Test.
+- Interstitial- oder Rewarded-Ads werden **nicht** im ersten Release eingesetzt. Für Wer muss?! und Punktlandung! ist ab Version 1.1 Interstitial-Werbung nach den unten dokumentierten Grenzen beschlossen; andere Apps weiterhin nur nach eigenem Produktentscheid und UX-Test.
 - Keine Anzeige, wenn Nutzer „Werbung entfernen“ gekauft haben oder wenn noch keine datenschutzkonforme Anzeigenfreigabe möglich ist.
+
+## Version 1.1 – Wer muss?! und Punktlandung! (beschlossen 23.12.2026)
+
+**Status: geplant, nach Freigabe von Version 1.0; keine Änderung an den laufenden 1.0-Einreichungen.**
+
+- [ ] **Wer muss?!:** Startbildschirm-Banner beibehalten; Interstitial zwischen Runden nach jeweils fünf abgeschlossenen Spielrunden, frühestens 90 Sekunden nach der letzten Vollbildanzeige.
+- [ ] **Punktlandung!:** identisches Werbemodell; Interstitial nur am natürlichen Übergang nach einem abgeschlossenen Versuch, nicht während der Zeitmessung.
+- [ ] Je App und Plattform eigenen AdMob-Interstitial-Anzeigenblock anlegen; separate Ad-Unit-ID in der App konfigurieren, Testanzeigen in TestFlight/Entwicklung. Optional zusätzlich AdMob Frequency Capping als Sicherheitsgrenze nutzen.
+- [ ] Gemeinsame konfigurierbare Runden- und Zeitgrenze (5 / 90 s); keine Vollbildwerbung beim Start, im laufenden Spiel oder vor der Ergebnisdarstellung. Ist eine Anzeige nicht verfügbar, ohne Verzögerung weiterspielen; keine nachträgliche Unterbrechung.
+- [ ] Werbefrei einmalig 1,99 € pro App bleibt bestehen, vorhandene Käufe und Wiederherstellung schalten Banner und Interstitials vollständig ab. Alle Spielmodi weiterhin kostenlos; offline spielbar.
+- [ ] UMP-/Datenschutzfreigabe respektieren, Datenschutz- und Store-Angaben gegen tatsächliche SDK-Nutzung prüfen; auf iPhone/iPad mit und ohne Werbefrei testen, insbesondere Zeitmessung/Multitouch, Offline, Ladefehler, Rundenwechsel und Wiederherstellung. Produktionsanzeigen erst nach erfolgreichem Test freigeben.
+
+Die Entscheidung gilt zunächst nur für diese beiden Apps; die anderen JUXILO-Apps bleiben beim bestehenden Modell bis zu einer eigenen Entscheidung. Siehe [Release-Plan](JUXILO_RELEASE_PLAN.md).
 
 ## Umsetzung – verbindliche Reihenfolge
 
