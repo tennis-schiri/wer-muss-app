@@ -14,13 +14,61 @@ class StartBanner extends StatefulWidget {
   State<StartBanner> createState() => _StartBannerState();
 }
 
-class _StartBannerState extends State<StartBanner> {
+class _StartBannerState extends State<StartBanner> with WidgetsBindingObserver {
   final _mon = Monetization.instance;
   BannerAd? _ad;
   bool _loaded = false;
   bool _attemptedConsent = false;
   bool _attemptedBanner = false;
   bool _syncScheduled = false;
+  Timer? _retry;
+  int _retryCount = 0;
+
+  void _cancelRetry({bool reset = false}) {
+    _retry?.cancel();
+    _retry = null;
+    if (reset) _retryCount = 0;
+  }
+
+  void _retryLater() {
+    if (!mounted || !_onWelcome || !_mon.online || _mon.owned ||
+        _retry != null) return;
+    final delay = bannerRetryDelay(_retryCount);
+    if (delay == null) return;
+    _retryCount++;
+    _retry = Timer(delay, () {
+      _retry = null;
+      if (!mounted || !_onWelcome || !_mon.online || _mon.owned) return;
+      setState(() {
+        _attemptedConsent = false;
+        _attemptedBanner = false;
+      });
+      _scheduleSync();
+    });
+  }
+
+  Future<void> _collectConsent() async {
+    await _mon.ensureConsent(() => _onWelcome);
+    if (mounted && _mon.shouldCollectConsent) _retryLater();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state != AppLifecycleState.resumed || !_mon.supported) return;
+    _cancelRetry(reset: true);
+    _attemptedConsent = false;
+    if (_ad == null) _attemptedBanner = false;
+    unawaited(_refreshOnResume());
+  }
+
+  Future<void> _refreshOnResume() async {
+    await _mon.start();
+    await _mon.refreshEntitlement();
+    await _mon.refreshPrice();
+    if (!mounted) return;
+    setState(() {});
+    _scheduleSync();
+  }
 
   bool get _onWelcome => mounted && ModalRoute.of(context)?.isCurrent == true;
   bool get _fits {
@@ -34,6 +82,7 @@ class _StartBannerState extends State<StartBanner> {
     // ModalRoute's inherited status changes when the game or a dialog opens.
     // Do not retain an ad that could refresh underneath another screen.
     if (!_onWelcome) {
+      _cancelRetry(reset: true);
       _attemptedConsent = false;
       _attemptedBanner = false;
       final old = _ad;
@@ -49,6 +98,7 @@ class _StartBannerState extends State<StartBanner> {
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     _mon.addListener(_changed);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
@@ -59,7 +109,10 @@ class _StartBannerState extends State<StartBanner> {
 
   void _changed() {
     if (!mounted) return;
-    if (!_mon.online) _attemptedConsent = false;
+    if (!_mon.online || _mon.owned) {
+      _cancelRetry(reset: true);
+      _attemptedConsent = false;
+    }
     if (!_mon.mayRequestAds) {
       final old = _ad;
       _ad = null;
@@ -79,10 +132,10 @@ class _StartBannerState extends State<StartBanner> {
     _syncScheduled = true;
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _syncScheduled = false;
-      if (!_onWelcome || !_mon.supported) return;
+      if (!_onWelcome || !_mon.supported || _retry != null) return;
       if (_mon.shouldCollectConsent && !_attemptedConsent) {
         _attemptedConsent = true;
-        unawaited(_mon.ensureConsent(() => _onWelcome));
+        unawaited(_collectConsent());
       }
       if (_fits && _mon.mayRequestAds && !_attemptedBanner) {
         _attemptedBanner = true;
@@ -96,6 +149,7 @@ class _StartBannerState extends State<StartBanner> {
     if (!mounted) return;
     if (!prepared || !_onWelcome || !_fits || !_mon.mayRequestAds || _ad != null) {
       if (!_onWelcome || !_fits) _attemptedBanner = false;
+      if (!prepared && _mon.mayRequestAds) _retryLater();
       return;
     }
     final id = _mon.bannerId;
@@ -107,13 +161,19 @@ class _StartBannerState extends State<StartBanner> {
       listener: BannerAdListener(
         onAdLoaded: (ad) {
           if (mounted && identical(_ad, ad) && _mon.mayRequestAds) {
+            _cancelRetry(reset: true);
             setState(() => _loaded = true);
+            _mon.reportAdEvent('Banner loaded');
           }
         },
         onAdFailedToLoad: (ad, error) {
           if (identical(_ad, ad)) {
             _ad = null;
-            if (mounted) setState(() => _loaded = false);
+            if (mounted) {
+              setState(() => _loaded = false);
+              _mon.reportAdEvent('Banner error ${error.domain}/${error.code}');
+              _retryLater();
+            }
             ad.dispose();
           }
         },
@@ -121,18 +181,25 @@ class _StartBannerState extends State<StartBanner> {
     );
     _ad = ad;
     try {
+      _mon.reportAdEvent('Requesting banner');
       await ad.load();
-    } catch (_) {
+    } catch (error) {
       if (identical(_ad, ad)) {
         _ad = null;
         ad.dispose();
-        if (mounted) setState(() => _loaded = false);
+        if (mounted) {
+          setState(() => _loaded = false);
+          _mon.reportAdEvent('Banner exception ${error.runtimeType}');
+          _retryLater();
+        }
       }
     }
   }
 
   @override
   void dispose() {
+    _cancelRetry();
+    WidgetsBinding.instance.removeObserver(this);
     _mon.removeListener(_changed);
     final old = _ad;
     _ad = null;
@@ -272,8 +339,11 @@ class PrivacyOptionsButton extends StatelessWidget {
     if (!mon.supported) return const SizedBox.shrink();
     return AnimatedBuilder(
       animation: mon,
-      builder: (context, _) => mon.privacyRequired
-          ? OutlinedButton(
+      builder: (context, _) => Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          if (mon.privacyRequired) OutlinedButton(
               onPressed: mon.online && !mon.consentBusy ? () async {
                 final shown = await mon.showPrivacyOptions();
                 if (!shown && context.mounted) {
@@ -283,8 +353,15 @@ class PrivacyOptionsButton extends StatelessWidget {
                 }
               } : null,
               child: Text(tr(context, 'Werbe-Datenschutzeinstellungen', 'Ad privacy settings')),
-            )
-          : const SizedBox.shrink(),
+            ),
+          if (!Monetization.releaseAds)
+            Padding(
+              padding: const EdgeInsets.only(top: 8),
+              child: SelectableText('Ad test: ${mon.adDiagnostic}',
+                style: const TextStyle(fontSize: 11)),
+            ),
+        ],
+      ),
     );
   }
 }
