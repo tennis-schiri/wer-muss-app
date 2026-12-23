@@ -2,6 +2,14 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:wer_muss/monetization.dart';
 
 void main() {
+  test('Banner retry waits and stops after four attempts', () {
+    expect(bannerRetryDelay(-1), isNull);
+    expect(bannerRetryDelay(0), const Duration(seconds: 10));
+    expect(bannerRetryDelay(1), const Duration(seconds: 20));
+    expect(bannerRetryDelay(2), const Duration(seconds: 40));
+    expect(bannerRetryDelay(3), const Duration(seconds: 80));
+    expect(bannerRetryDelay(4), isNull);
+  });
   test('Release builds require a valid non-sample banner ID', () {
     const productionId = 'ca-app-pub-1234567890123456/1234567890';
     expect(selectBannerId(production: false, configuredProductionId: productionId), Monetization.testBannerId);
