@@ -65,6 +65,17 @@ Priorität **P2 / nach Wer muss?!**.
 
 Die Entscheidung gilt zunächst nur für diese beiden Apps; die anderen JUXILO-Apps bleiben beim bestehenden Modell bis zu einer eigenen Entscheidung. Siehe [Monetarisierung](JUXILO_MONETARISIERUNG.md).
 
+### Separate Beta-Apps (beschlossen 23.12.2026)
+
+**Status: geplant; erst nach Freigabe und Veröffentlichung beider iOS-1.0-Apps umsetzen.**
+
+- [ ] Wer muss?! Beta: eigene Bundle-ID `de.juxilo.wermuss.beta` und eigener App-Store-Connect-/TestFlight-Eintrag, ausschließlich für Betatests.
+- [ ] Punktlandung! Beta: eigene Bundle-ID `de.juxilo.punktlandung.beta` und eigener App-Store-Connect-/TestFlight-Eintrag, ausschließlich für Betatests.
+- [ ] Beta-Varianten mit gekennzeichnetem App-Icon, eigenem Anzeigenamen und getrennten lokalen Spielständen; parallele Installation neben beiden offiziellen Store-Apps auf iPhone/iPad testen.
+- [ ] Gemeinsame Codebasis je Produkt, getrennte Build-Konfigurationen, Signierung und automatische TestFlight-Workflows. Produktions-Bundle-IDs, Store-Einträge und Release-Workflows unverändert lassen.
+- [ ] Nur Testanzeigen in den Beta-Varianten; separate Sandbox-Kaufprodukte für die Beta-Bundle-IDs einrichten und testen. Produktive Werbefrei-Käufe bleiben den offiziellen Apps zugeordnet.
+- [ ] Version 1.1 zuerst in den Beta-Apps testen; vor Store-Einreichung zusätzlich den regulären Produktionsbuild über TestFlight bzw. geeignete Geräte-QA abnehmen.
+
 ## 3. Gib weiter! – dritte Veröffentlichung (siebtes JUXILO-Produkt)
 
 Priorität **P3 / nach Punktlandung!**.
