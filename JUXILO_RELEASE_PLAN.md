@@ -1,6 +1,6 @@
 # JUXILO – Veröffentlichungsreihenfolge
 
-**Aktualisiert am 21.12.2026.** Veröffentlichung der nativen Apps in dieser Reihenfolge, nicht parallel.
+**Aktualisiert am 23.12.2026.** Die native Erstveröffentlichung von Wer muss?! und Punktlandung! ist priorisiert; beide iOS-1.0-Versionen wurden am 23.12. nach erfolgreichen Sandbox-Käufen (Build 35 bzw. 10) mit Review-Videos erneut eingereicht (zuletzt bestätigt: Waiting for Review; noch nicht veröffentlicht). Die älteren Statusabschnitte dokumentieren den damaligen Stand. Weitere Apps folgen wie unten priorisiert.
 
 ## 1. Wer muss?! – als erste App zeitnah veröffentlichen
 
@@ -51,6 +51,19 @@ Priorität **P2 / nach Wer muss?!**.
 4. App-Store-/Play-Store-Anforderungen, Monetarisierung und Datenschutz vor Veröffentlichung abschließen.
 
 **Status, 21.12.2026:** Native Flutter-Beta unter `apps/punktlandung/` mit eigenem iOS-Projekt (registrierte Bundle-ID `de.juxilo.punktlandung`), separatem macOS-Build-Workflow, DE/EN, lokalen Bestwerten, Testbanner-Option angelegt. Codeanalyse, Unit-/Widget-Tests und der erste unsignierte iOS-Gerätebuild sind in [GitHub Actions](https://github.com/tennis-schiri/wer-muss-app/actions/runs/50758393537) erfolgreich abgeschlossen. [App Store Connect](https://appstoreconnect.apple.com/apps/6850179278/distribution): iOS 1.0, Apple-App-ID `6850179278`, SKU `JUXILO-PUNKTLANDUNG-IOS`; App und Bundle-ID registriert, deutsche/englische (US) Beschreibungen, Werbetexte, Keywords, Untertitel, Support-/Marketing-URL und Kategorie Games/Casual gespeichert. Kein Login erforderlich. Interne TestFlight-Gruppe „Punktlandung! – Interner Betatest“ mit einem Tester, automatischer Verteilung regulärer Xcode-Builds und Beta-Informationen eingerichtet. Version 1.0.0, Build 1 ist nach erfolgreichem signiertem GitHub-Upload am 21.12.2026 in TestFlight sichtbar und der internen Gruppe zugewiesen; Testerstatus „Invited“, Installation noch nicht bestätigt. Endgerätetests, Review-Kontakt, Screenshots, Datenschutz-/Altersangaben und Veröffentlichung sind noch offen. Original-Icon hochauflösend, Produktionsanzeigen/Einwilligung und Werbefrei-Kauf bleiben offen. [TestFlight-Gruppe](https://appstoreconnect.apple.com/apps/6850179278/testflight/groups/051157e2-98d4-4a8f-af9f-51c778f52803). Der manuelle GitHub-Actions-Workflow für automatische Signierung und Upload (`.github/workflows/punktlandung-testflight.yml`) ist mit getrennten Environment Secrets eingerichtet und erfolgreich verifiziert ([Lauf 50793420636, Versuch 2](https://github.com/tennis-schiri/wer-muss-app/actions/runs/50793420636)). Der Developer-Key reichte für die Entwicklungssignatur, nicht für die Cloud-Verteilungssignatur; der erfolgreiche zweite Versuch nutzte einen Admin-Team-Key. Nicht mehr benötigte Schlüssel nach Freigabe widerrufen. SDK-Hinweis von Apple (ITMS-90725): Build 1 verwendet iOS 26.5 SDK; laut Zustellmail benötigen neue Uploads ab April 2027 das iOS 27 SDK/Xcode 27 oder neuer. Xcode-Cloud-Onboarding ist optional und für diese App noch nicht initialisiert. Siehe [Punktlandung README](apps/punktlandung/README.md).
+
+## Version 1.1 – Wer muss?! und Punktlandung! (beschlossen 23.12.2026)
+
+**Status: geplant, nach Freigabe von Version 1.0; keine Änderung an den laufenden 1.0-Einreichungen.**
+
+- [ ] **Wer muss?!:** Startbildschirm-Banner beibehalten; Interstitial zwischen Runden nach jeweils fünf abgeschlossenen Spielrunden, frühestens 90 Sekunden nach der letzten Vollbildanzeige.
+- [ ] **Punktlandung!:** identisches Werbemodell; Interstitial nur am natürlichen Übergang nach einem abgeschlossenen Versuch, nicht während der Zeitmessung.
+- [ ] Je App und Plattform eigenen AdMob-Interstitial-Anzeigenblock anlegen; separate Ad-Unit-ID in der App konfigurieren, Testanzeigen in TestFlight/Entwicklung. Optional zusätzlich AdMob Frequency Capping als Sicherheitsgrenze nutzen.
+- [ ] Gemeinsame konfigurierbare Runden- und Zeitgrenze (5 / 90 s); keine Vollbildwerbung beim Start, im laufenden Spiel oder vor der Ergebnisdarstellung. Ist eine Anzeige nicht verfügbar, ohne Verzögerung weiterspielen; keine nachträgliche Unterbrechung.
+- [ ] Werbefrei einmalig 1,99 € pro App bleibt bestehen, vorhandene Käufe und Wiederherstellung schalten Banner und Interstitials vollständig ab. Alle Spielmodi weiterhin kostenlos; offline spielbar.
+- [ ] UMP-/Datenschutzfreigabe respektieren, Datenschutz- und Store-Angaben gegen tatsächliche SDK-Nutzung prüfen; auf iPhone/iPad mit und ohne Werbefrei testen, insbesondere Zeitmessung/Multitouch, Offline, Ladefehler, Rundenwechsel und Wiederherstellung. Produktionsanzeigen erst nach erfolgreichem Test freigeben.
+
+Die Entscheidung gilt zunächst nur für diese beiden Apps; die anderen JUXILO-Apps bleiben beim bestehenden Modell bis zu einer eigenen Entscheidung. Siehe [Monetarisierung](JUXILO_MONETARISIERUNG.md).
 
 ## 3. Gib weiter! – dritte Veröffentlichung (siebtes JUXILO-Produkt)
 
