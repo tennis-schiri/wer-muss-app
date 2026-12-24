@@ -67,7 +67,7 @@ Die Entscheidung gilt zunächst nur für diese beiden Apps; die anderen JUXILO-A
 
 ### Separate Beta-Apps (beschlossen 23.12.2026)
 
-**Stand 25.12.2026:** Separate Apple-App-IDs und App-Store-Connect-Einträge angelegt. Gemeinsamer isolierter Beta-Workflow eingerichtet (`juxilo-beta-testflight.yml`, Version 1.1.0); Build-, Installations- und Sandbox-Abnahme noch offen. Keine Veröffentlichung der Beta-Apps im Store.
+**Stand 25.12.2026:** Separate Apple-App-IDs und App-Store-Connect-Einträge angelegt. Gemeinsamer isolierter Beta-Workflow eingerichtet (`juxilo-beta-testflight.yml`, Version 1.1.0); Beide internen TestFlight-Gruppen mit automatischer Verteilung und Micha als Tester angelegt. Separate nicht verbrauchbare Sandbox-Produkte (`de.juxilo.wermuss.beta.removeads`, `de.juxilo.punktlandung.beta.removeads`) mit 1,99 € Testpreis, deutschem Text und Deutschland-Verfügbarkeit eingerichtet. Build 1 an bereits vorhandener Sichtbarkeitswarnung gescheitert; Annotation korrigiert, Build 2 gestartet. Build-, Installations- und Sandbox-Abnahme noch offen. Keine Veröffentlichung der Beta-Apps im Store.
 
 - [x] Wer muss?! Beta: eigene Bundle-ID `de.juxilo.wermuss.beta` und eigener App-Store-Connect-/TestFlight-Eintrag, ausschließlich für Betatests.
 - [x] Punktlandung! Beta: eigene Bundle-ID `de.juxilo.punktlandung.beta` und eigener App-Store-Connect-/TestFlight-Eintrag, ausschließlich für Betatests.
