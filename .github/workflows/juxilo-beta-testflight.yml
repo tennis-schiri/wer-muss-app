@@ -1,0 +1,99 @@
+name: JUXILO – Separate iOS Beta 1.1
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, beta]
+    paths:
+      - '.github/workflows/juxilo-beta-testflight.yml'
+      - 'scripts/prepare-juxilo-beta.py'
+      - 'lib/**'
+      - 'ios/**'
+      - 'pubspec.yaml'
+      - 'apps/punktlandung/**'
+permissions:
+  contents: read
+jobs:
+  upload:
+    if: github.event_name == 'workflow_dispatch' || github.ref == 'refs/heads/beta' || contains(github.event.head_commit.message, '[beta ci]')
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - app: wer-muss
+            directory: '.'
+            bundle: de.juxilo.wermuss.beta
+          - app: punktlandung
+            directory: apps/punktlandung
+            bundle: de.juxilo.punktlandung.beta
+    runs-on: macos-26-intel
+    timeout-minutes: 45
+    environment: punktlandung-testflight
+    defaults:
+      run:
+        working-directory: ${{ matrix.directory }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.50.3'
+          channel: stable
+          cache: true
+      - name: Dependencies, analyze, tests
+        run: |
+          set -euo pipefail
+          flutter pub get
+          flutter analyze --no-fatal-infos
+          flutter test
+      - name: Prepare isolated Beta checkout
+        env:
+          APP: ${{ matrix.app }}
+        run: python3 "$GITHUB_WORKSPACE/scripts/prepare-juxilo-beta.py" --app "$APP" --root "$PWD"
+      - name: Configure iOS Beta
+        run: |
+          set -euo pipefail
+          flutter build ios --config-only --release --no-codesign --build-name=1.1.0 --build-number="$GITHUB_RUN_NUMBER" --dart-define=JUXILO_RELEASE_ADS=false
+          (cd ios && pod install --deployment)
+      - name: Archive and upload only verified beta bundle
+        env:
+          EXPECTED_BUNDLE: ${{ matrix.bundle }}
+          ASC_KEY_ID: ${{ secrets.PUNKTLANDUNG_ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.PUNKTLANDUNG_ASC_ISSUER_ID }}
+          ASC_PRIVATE_KEY: ${{ secrets.PUNKTLANDUNG_ASC_PRIVATE_KEY }}
+        run: |
+          set -euo pipefail
+          [[ -n "$ASC_KEY_ID" && -n "$ASC_ISSUER_ID" && -n "$ASC_PRIVATE_KEY" ]]
+          umask 077
+          work="$(mktemp -d "$RUNNER_TEMP/juxilo-beta.XXXXXX")"
+          trap 'rm -rf "$work"' EXIT
+          key="$work/AuthKey.p8"
+          printf '%s\n' "$ASC_PRIVATE_KEY" > "$key"
+          unset ASC_PRIVATE_KEY
+          auth=(-allowProvisioningUpdates -authenticationKeyPath "$key" -authenticationKeyID "$ASC_KEY_ID" -authenticationKeyIssuerID "$ASC_ISSUER_ID")
+          xcodebuild -workspace ios/Runner.xcworkspace -scheme Runner \
+            -configuration Release -destination 'generic/platform=iOS' \
+            -archivePath "$work/Beta.xcarchive" \
+            "${auth[@]}" archive
+          plist="$work/Beta.xcarchive/Products/Applications/Runner.app/Info.plist"
+          actual="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$plist")"
+          [[ "$actual" == "$EXPECTED_BUNDLE" && "$actual" == *.beta ]]
+          [[ "$(/usr/libexec/PlistBuddy -c 'Print :GADApplicationIdentifier' "$plist")" == 'ca-app-pub-3940256099942544~1458002511' ]]
+          cat > "$work/ExportOptions.plist" <<'PLIST'
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0">
+          <dict>
+            <key>method</key><string>app-store-connect</string>
+            <key>destination</key><string>upload</string>
+            <key>signingStyle</key><string>automatic</string>
+            <key>teamID</key><string>UNKGM2B233</string>
+            <key>manageAppVersionAndBuildNumber</key><false/>
+            <key>uploadSymbols</key><true/>
+          </dict>
+          </plist>
+          PLIST
+          plutil -lint "$work/ExportOptions.plist"
+          xcodebuild -exportArchive -archivePath "$work/Beta.xcarchive" \
+            -exportOptionsPlist "$work/ExportOptions.plist" -exportPath "$work/export" \
+            "${auth[@]}"
