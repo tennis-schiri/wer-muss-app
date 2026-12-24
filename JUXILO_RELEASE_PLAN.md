@@ -67,10 +67,10 @@ Die Entscheidung gilt zunächst nur für diese beiden Apps; die anderen JUXILO-A
 
 ### Separate Beta-Apps (beschlossen 23.12.2026)
 
-**Status: geplant; erst nach Freigabe und Veröffentlichung beider iOS-1.0-Apps umsetzen.**
+**Stand 25.12.2026:** Separate Apple-App-IDs und App-Store-Connect-Einträge angelegt. Gemeinsamer isolierter Beta-Workflow eingerichtet (`juxilo-beta-testflight.yml`, Version 1.1.0); Build-, Installations- und Sandbox-Abnahme noch offen. Keine Veröffentlichung der Beta-Apps im Store.
 
-- [ ] Wer muss?! Beta: eigene Bundle-ID `de.juxilo.wermuss.beta` und eigener App-Store-Connect-/TestFlight-Eintrag, ausschließlich für Betatests.
-- [ ] Punktlandung! Beta: eigene Bundle-ID `de.juxilo.punktlandung.beta` und eigener App-Store-Connect-/TestFlight-Eintrag, ausschließlich für Betatests.
+- [x] Wer muss?! Beta: eigene Bundle-ID `de.juxilo.wermuss.beta` und eigener App-Store-Connect-/TestFlight-Eintrag, ausschließlich für Betatests.
+- [x] Punktlandung! Beta: eigene Bundle-ID `de.juxilo.punktlandung.beta` und eigener App-Store-Connect-/TestFlight-Eintrag, ausschließlich für Betatests.
 - [ ] Beta-Varianten mit gekennzeichnetem App-Icon, eigenem Anzeigenamen und getrennten lokalen Spielständen; parallele Installation neben beiden offiziellen Store-Apps auf iPhone/iPad testen.
 - [ ] Gemeinsame Codebasis je Produkt, getrennte Build-Konfigurationen, Signierung und automatische TestFlight-Workflows. Produktions-Bundle-IDs, Store-Einträge und Release-Workflows unverändert lassen.
 - [ ] Nur Testanzeigen in den Beta-Varianten; separate Sandbox-Kaufprodukte für die Beta-Bundle-IDs einrichten und testen. Produktive Werbefrei-Käufe bleiben den offiziellen Apps zugeordnet.
@@ -78,10 +78,10 @@ Die Entscheidung gilt zunächst nur für diese beiden Apps; die anderen JUXILO-A
 
 ### Werbefrei-Geschenkcodes für beide offiziellen iOS-Apps (beschlossen 23.12.2026)
 
-**Status: geplant; erst nach Veröffentlichung und Freigabe des jeweiligen Werbefrei-In-App-Kaufs umsetzen.**
+**Stand 25.12.2026:** Je App kostenloses Angebot und 500 Einmalcodes bis 31.01.2027 erstellt; Listen privat in der JUXILO-Dateibibliothek abgelegt. Einlösung und Kaufwiederherstellung noch zu testen.
 
-- [ ] In App Store Connect je App ein kostenloses Angebot (Free Offer) für den bestehenden dauerhaften Werbefrei-Kauf anlegen: Wer muss?! und Punktlandung!
-- [ ] Codes für Micha selbst, Familie und Freunde bereitstellen; Anzahl und Gültigkeit nach Bedarf festlegen. Bevorzugt private Custom Codes mit begrenzter Einlösungszahl und kurzer Laufzeit für den kleinen Empfängerkreis (Apple verlangt bei zufällig generierten Einmalcodes mindestens 500 pro Charge). Codes nicht öffentlich in GitHub oder auf der Website ablegen.
+- [x] In App Store Connect je App ein kostenloses Angebot (Free Offer) für den bestehenden dauerhaften Werbefrei-Kauf anlegen: Wer muss?! und Punktlandung!
+- [x] Codes für Micha selbst, Familie und Freunde bereitstellen; Anzahl und Gültigkeit nach Bedarf festlegen. Bevorzugt private Custom Codes mit begrenzter Einlösungszahl und kurzer Laufzeit für den kleinen Empfängerkreis (Apple verlangt bei zufällig generierten Einmalcodes mindestens 500 pro Charge). Codes nicht öffentlich in GitHub oder auf der Website ablegen.
 - [ ] Auf den regulären App-Store-Versionen mit privatem Apple-Account einlösen, dauerhafte Werbefreiheit und Kaufwiederherstellung testen. Sandbox-Käufe und Beta-Apps bleiben getrennt. Auch zukünftige Interstitials müssen durch die Freischaltung deaktiviert sein.
 - [ ] Regulärer Preis bleibt 1,99 € pro App; keine Änderung an den laufenden Einreichungen, keine versteckte Entwicklerfreischaltung und kein neuer Build allein für die Code-Erstellung vorgesehen.
 
