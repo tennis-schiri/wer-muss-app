@@ -295,7 +295,6 @@ class Monetization extends ChangeNotifier {
 }
 
 /// Bound retries to four attempts with increasing delays.
-@visibleForTesting
 Duration? bannerRetryDelay(int attempt) => attempt < 0 || attempt >= 4
     ? null : Duration(seconds: 10 * (1 << attempt));
 
