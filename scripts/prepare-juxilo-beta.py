@@ -22,7 +22,7 @@ import Foundation
 let url = URL(fileURLWithPath: CommandLine.arguments[1])
 guard let original = NSImage(contentsOf: url),
       let bitmap = NSBitmapImageRep(bitmapDataPlanes: nil, pixelsWide: 1024, pixelsHigh: 1024,
-          bitsPerSample: 8, samplesPerPixel: 3, hasAlpha: false,
+          bitsPerSample: 8, samplesPerPixel: 3, hasAlpha: false, isPlanar: false,
           colorSpaceName: .deviceRGB, bytesPerRow: 0, bitsPerPixel: 0),
       let context = NSGraphicsContext(bitmapImageRep: bitmap) else {
     fatalError("Cannot load Beta app icon")
@@ -44,12 +44,11 @@ let attrs: [NSAttributedString.Key: Any] = [
 let size = label.size(withAttributes: attrs)
 label.draw(at: NSPoint(x: rect.midX - size.width / 2, y: rect.midY - size.height / 2),
            withAttributes: attrs)
-context.flushGraphics()
 NSGraphicsContext.restoreGraphicsState()
-guard let data = bitmap.representation(using: .png, properties: [:]) else {
+guard let data = bitmap.representation(using: NSBitmapImageRep.FileType.png, properties: [:]) else {
     fatalError("Cannot encode Beta icon")
 }
-try data.write(to: url, options: .atomic)
+try data.write(to: url, options: Data.WritingOptions.atomic)
 """
 
 def prepare(root, app, render_icon=True):
