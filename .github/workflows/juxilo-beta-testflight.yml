@@ -2,7 +2,7 @@ name: JUXILO – Separate iOS Beta 1.1
 on:
   workflow_dispatch:
   push:
-    branches: [main, beta]
+    branches: [beta]
     paths:
       - '.github/workflows/juxilo-beta-testflight.yml'
       - 'scripts/prepare-juxilo-beta.py'
@@ -14,7 +14,7 @@ permissions:
   contents: read
 jobs:
   upload:
-    if: github.event_name == 'workflow_dispatch' || github.ref == 'refs/heads/beta' || contains(github.event.head_commit.message, '[beta ci]')
+    if: github.ref == 'refs/heads/beta'
     strategy:
       fail-fast: false
       matrix:
@@ -46,10 +46,15 @@ jobs:
           flutter pub get
           flutter analyze --no-fatal-infos
           flutter test
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install beta icon renderer
+        run: python -m pip install --disable-pip-version-check Pillow==11.3.0
       - name: Prepare isolated Beta checkout
         env:
           APP: ${{ matrix.app }}
-        run: python3 "$GITHUB_WORKSPACE/scripts/prepare-juxilo-beta.py" --app "$APP" --root "$PWD"
+        run: python "$GITHUB_WORKSPACE/scripts/prepare-juxilo-beta.py" --app "$APP" --root "$PWD"
       - name: Configure iOS Beta
         run: |
           set -euo pipefail
