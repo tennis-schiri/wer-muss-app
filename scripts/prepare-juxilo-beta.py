@@ -5,8 +5,6 @@ Never run this against a working tree intended for a public release.
 import argparse
 import plistlib
 import re
-import subprocess
-import tempfile
 from pathlib import Path
 
 APPS = {
@@ -15,41 +13,25 @@ APPS = {
 }
 TEST_ADMOB_APP_ID = "ca-app-pub-3940256099942544~1458002511"
 
-SWIFT = """
-import AppKit
-import Foundation
+def badge_icon(icon):
+    from PIL import Image, ImageDraw, ImageFont
 
-let url = URL(fileURLWithPath: CommandLine.arguments[1])
-guard let original = NSImage(contentsOf: url),
-      let bitmap = NSBitmapImageRep(bitmapDataPlanes: nil, pixelsWide: 1024, pixelsHigh: 1024,
-          bitsPerSample: 8, samplesPerPixel: 3, hasAlpha: false, isPlanar: false,
-          colorSpaceName: .deviceRGB, bytesPerRow: 0, bitsPerPixel: 0),
-      let context = NSGraphicsContext(bitmapImageRep: bitmap) else {
-    fatalError("Cannot load Beta app icon")
-}
-NSGraphicsContext.saveGraphicsState()
-NSGraphicsContext.current = context
-NSColor.black.setFill()
-NSBezierPath(rect: NSRect(x: 0, y: 0, width: 1024, height: 1024)).fill()
-original.draw(in: NSRect(x: 0, y: 0, width: 1024, height: 1024),
-              from: .zero, operation: .sourceOver, fraction: 1)
-let rect = NSRect(x: 282, y: 24, width: 460, height: 142)
-NSColor(srgbRed: 0.97, green: 0.96, blue: 0.35, alpha: 1).setFill()
-NSBezierPath(roundedRect: rect, xRadius: 40, yRadius: 40).fill()
-let label = "BETA" as NSString
-let attrs: [NSAttributedString.Key: Any] = [
-    .font: NSFont.systemFont(ofSize: 82, weight: .heavy),
-    .foregroundColor: NSColor(srgbRed: 0.08, green: 0.08, blue: 0.16, alpha: 1)
-]
-let size = label.size(withAttributes: attrs)
-label.draw(at: NSPoint(x: rect.midX - size.width / 2, y: rect.midY - size.height / 2),
-           withAttributes: attrs)
-NSGraphicsContext.restoreGraphicsState()
-guard let data = bitmap.representation(using: NSBitmapImageRep.FileType.png, properties: [:]) else {
-    fatalError("Cannot encode Beta icon")
-}
-try data.write(to: url, options: Data.WritingOptions.atomic)
-"""
+    with Image.open(icon) as source:
+        if source.size != (1024, 1024):
+            raise RuntimeError(f"Unexpected app icon dimensions: {source.size}")
+        original = source.convert("RGBA")
+    canvas = Image.new("RGB", original.size, (0, 0, 0))
+    canvas.paste(original, mask=original.getchannel("A"))
+    draw = ImageDraw.Draw(canvas)
+    draw.rounded_rectangle((282, 858, 742, 1000), radius=40, fill=(247, 245, 89))
+    font = ImageFont.load_default(size=82)
+    draw.text((512, 929), "BETA", font=font, anchor="mm", fill=(20, 20, 41),
+              stroke_width=2, stroke_fill=(20, 20, 41))
+    canvas.save(icon, format="PNG")
+    with Image.open(icon) as result:
+        if result.mode != "RGB" or result.size != (1024, 1024):
+            raise RuntimeError("Invalid rendered beta icon")
+        result.verify()
 
 def prepare(root, app, render_icon=True):
     original, name = APPS[app]
@@ -86,10 +68,7 @@ def prepare(root, app, render_icon=True):
         icon = runner / "Assets.xcassets/AppIcon.appiconset/Icon-App-1024x1024@1x.png"
         if not icon.is_file():
             raise RuntimeError("App icon missing")
-        with tempfile.TemporaryDirectory() as t:
-            script = Path(t) / "Badge.swift"
-            script.write_text(SWIFT)
-            subprocess.run(["swift", str(script), str(icon)], check=True)
+        badge_icon(icon)
     print(f"Prepared {name} ({beta}), StoreKit {beta}.removeads; test ads only.")
 
 if __name__ == "__main__":
