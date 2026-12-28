@@ -23,7 +23,7 @@
   "Spielmodus": "Game mode",
   "Tipp: Gib das Handy sicher von Hand zu Hand weiter. Nicht werfen! Die genaue Laufzeit bleibt geheim. Ton und Vibration sind optional und vom Browser abhängig.": "Tip: Pass the phone safely from hand to hand. Do not throw it! The exact duration remains a secret. Sound and vibration are optional and browser-dependent.",
   "Webdesign und Entwicklung": "Web design and development",
-  "JUXILO ist die gemeinsame Heimat unserer Spaß-Apps. Hier kannst du frühe Browser-Versionen kostenlos, werbefrei und ohne Benutzerkonto testen. Auch die späteren eigenständigen iPhone- und Android-Apps sind als kostenlose Downloads geplant – mit dezenter Werbung und einer freiwilligen einmaligen Werbefrei-Schaltung.": "JUXILO is home to our fun mini-apps. You can test early browser versions for free, without ads or an account. The future standalone iPhone and Android apps are also planned as free downloads, with unobtrusive ads and an optional one-time purchase to remove them.",
+  "Seit dem 28.12.2026 gibt es Wer muss?! und Punktlandung! kostenlos für iPhone und iPad im App Store. Die Browser-Demos kannst du weiterhin kostenlos, werbefrei und ohne Benutzerkonto testen. Bei den nativen Apps ist eine einmalige Werbefrei-Schaltung optional.": "Since 28 December 2026, Wer muss?! and Punktlandung! are available free for iPhone and iPad on the App Store. The browser demos remain free to play, without ads or an account. The native apps offer an optional one-time purchase to remove ads.",
   "Mini-App-Werkstatt": "Mini-app workshop",
   "Alle Apps ansehen": "View all apps",
   "↻ Neu starten": "↻ Restart",
