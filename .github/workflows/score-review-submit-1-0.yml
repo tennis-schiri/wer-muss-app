@@ -1,0 +1,122 @@
+name: TENNILO Score – submit version 1.0 for Apple review
+
+# One dedicated user-authorized review submission. No publication or price changes.
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/score-review-submit-1-0.yml'
+
+permissions: {}
+concurrency:
+  group: tennilo-score-review-submit-1-0
+  cancel-in-progress: false
+
+jobs:
+  submit:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    environment: punktlandung-testflight
+    steps:
+      - name: Associate verified build 14, update 1.0 text, and submit only for review
+        shell: bash
+        env:
+          ASC_KEY_ID: ${{ secrets.PUNKTLANDUNG_ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.PUNKTLANDUNG_ASC_ISSUER_ID }}
+          ASC_PRIVATE_KEY: ${{ secrets.PUNKTLANDUNG_ASC_PRIVATE_KEY }}
+        run: |
+          set -euo pipefail
+          node <<'NODE'
+          const crypto=require('node:crypto');
+          const env=process.env, app='6848615418', cloudRun='33a011fd-ace2-4983-868b-48df4f594c61';
+          const versionString='1.0', expectedBuild='14';
+          const metadata={"de-DE":{"description":"Dein Match. Dein Spielstand.\n\nMit TENNILO Score hältst du den Spielstand deines Tennismatches im Blick — direkt am iPhone oder auf der Apple Watch.\n\n- Einzel, Doppel, Mixed und NK4\n- Individuelle Matchregeln, Vorteil oder No-Ad, Tiebreak und Match-Tiebreak\n- Punkte per Fingertipp erfassen, letzte Aktion mit UNDO korrigieren\n- Aufschlag, Seitenwechsel, Satzpausen und Matchdauer im Blick\n- Optionaler Münzwurf und Einspieluhr\n- Live-Spielverlauf, punktbasierte Statistiken und lokales Matcharchiv\n- Apple Watch optional: Nach der Matchvorbereitung kannst du bei unterbrochener Verbindung auf der Watch lokal weiterzählen und anschließend mit dem iPhone synchronisieren.\n\nTENNILO Score ist in Deutsch und Englisch verfügbar. Für die Matchvorbereitung auf der Apple Watch muss das gekoppelte iPhone erreichbar sein. Prüfe nach Verbindungsunterbrechungen beide Spielstände. Die App ersetzt keine offizielle Spielleitung oder Regelprüfung.","keywords":"Tennis,Spielstand,Zähler,Punkte,Match,Doppel,Einzel,Tiebreak,Score,Watch","supportUrl":"https://tennilo.de/score/support/"},"en-US":{"description":"Your match. Your score.\n\nKeep track of your tennis match with TENNILO Score, directly on your iPhone or Apple Watch.\n\n- Singles, doubles, mixed doubles and NK4\n- Custom match rules, advantage or no-ad, tie-break and match tie-break\n- Tap to award points and undo the last action\n- See the server, changeovers, set breaks and match duration\n- Optional coin toss and warm-up timer\n- Live point-by-point history, point-based statistics and local match archive\n- Apple Watch is optional: once a match is prepared, keep scoring locally on the Watch during connection interruptions and sync with iPhone afterwards.\n\nAvailable in English and German. The paired iPhone must be reachable to prepare a match on Apple Watch. Check both scores after connection interruptions. The app does not replace official officiating or rule verification.","keywords":"tennis,score,scorekeeper,match,points,doubles,singles,tiebreak,watch","supportUrl":"https://tennilo.de/en/score/support/"},"notes":"No login or account is required. The iPhone can score a tennis match without an Apple Watch. Open Settings, choose singles and the match rules, tap Start match, select the first server, then tap either score tile. Use Undo to reverse the last point. For the companion watchOS app, pair and install on an Apple Watch and open the iPhone app before creating the match. After setup, the Watch can project scoring locally without immediate connectivity; open iPhone to sync queued actions. The app includes its scoring resources locally. There are no advertising or in-app purchases in this candidate."};
+          const privateKey=crypto.createPrivateKey(env.ASC_PRIVATE_KEY.trim());
+          const encode=v=>Buffer.from(JSON.stringify(v)).toString('base64url');
+          function token(method,path) {
+            const now=Math.floor(Date.now()/1000);
+            const payload={iss:env.ASC_ISSUER_ID,iat:now,exp:now+120,aud:'appstoreconnect-v1'};
+            if(method==='GET')payload.scope=['GET '+path];
+            const unsigned=encode({alg:'ES256',kid:env.ASC_KEY_ID,typ:'JWT'})+'.'+encode(payload);
+            return unsigned+'.'+crypto.sign('sha256',Buffer.from(unsigned),{key:privateKey,dsaEncoding:'ieee-p1363'}).toString('base64url');
+          }
+          const getPaths=new Set(['/v1/apps/'+app+'/appStoreVersions','/v1/ciBuildRuns/'+cloudRun+'/builds','/v1/apps/'+app+'/appPriceSchedule?include=baseTerritory','/v1/apps/'+app+'/reviewSubmissions?include=items,appStoreVersionForReview']);
+          const writes=new Map();
+          const put=(path,body,method='PATCH')=>{writes.set(method+' '+path,body);return api(method,path,body);};
+          async function api(method,path,body) {
+            if(method==='GET'?!getPaths.has(path):writes.get(method+' '+path)!==body)throw Error('Operation outside fixed Score scope');
+            const r=await fetch('https://api.appstoreconnect.apple.com'+path,{method,redirect:'error',headers:{
+              Authorization:'Bearer '+token(method,path),Accept:'application/json','Content-Type':'application/json'
+            },...(body?{body:JSON.stringify(body)}:{}),signal:AbortSignal.timeout(20000)});
+            if(!r.ok){
+              let errors=[];try{errors=(await r.json()).errors||[];}catch{}
+              console.error('SCORE_API_ERROR='+JSON.stringify({method,status:r.status,resource:path.split('?')[0].split('/').filter(Boolean).slice(0,2).join('/'),errors:errors.map(e=>({code:e.code,title:e.title,source:e.source?.pointer}))}));
+              throw Error('Apple request failed');
+            }
+            return r.status===204?null:await r.json();
+          }
+          const get=p=>api('GET',p);
+          const state=v=>v.attributes.appStoreState||v.attributes.appVersionState;
+          const link=(type,id)=>({data:{type,id}});
+          (async()=>{
+            const list=await get('/v1/apps/'+app+'/appStoreVersions');
+            const v=list.data.find(x=>x.type==='appStoreVersions'&&x.attributes.versionString===versionString&&x.attributes.platform==='IOS');
+            if(!v)throw Error('Score iOS 1.0 missing');
+            if(['WAITING_FOR_REVIEW','IN_REVIEW','PENDING_DEVELOPER_RELEASE','READY_FOR_DISTRIBUTION'].includes(state(v))){
+              console.log('SCORE_ALREADY_SUBMITTED='+state(v));return;
+            }
+            if(state(v)!=='PREPARE_FOR_SUBMISSION'||v.attributes.releaseType!=='MANUAL')throw Error('Version not in expected manual-release draft state');
+            const vp='/v1/appStoreVersions/'+v.id;
+            for(const suffix of ['/build','/appStoreVersionLocalizations','/appStoreReviewDetail'])getPaths.add(vp+suffix);
+            getPaths.add(vp);
+            const builds=await get('/v1/ciBuildRuns/'+cloudRun+'/builds');
+            const b=builds.data.find(x=>x.type==='builds'&&x.attributes.version===expectedBuild&&x.attributes.processingState==='VALID'&&x.attributes.expired===false&&x.attributes.buildAudienceType==='APP_STORE_ELIGIBLE'&&x.attributes.usesNonExemptEncryption===false);
+            if(!b)throw Error('Verified App Store build 14 unavailable');
+            const price=await get('/v1/apps/'+app+'/appPriceSchedule?include=baseTerritory');
+            if(price.data.relationships?.baseTerritory?.data?.id!=='DEU')throw Error('Unexpected base price territory');
+            const pricePath='/v1/appPriceSchedules/'+price.data.id+'/manualPrices?filter%5Bterritory%5D=DEU&include=appPricePoint,territory&limit=200';
+            getPaths.add(pricePath);
+            const prices=await get(pricePath);
+            const points=new Map((prices.included||[]).filter(x=>x.type==='appPricePoints').map(x=>[x.id,x.attributes.customerPrice]));
+            const today=new Date().toLocaleDateString('sv-SE',{timeZone:'Europe/Berlin'});
+            const current=prices.data.filter(x=>(!x.attributes.startDate||x.attributes.startDate<=today)&&(!x.attributes.endDate||x.attributes.endDate>today));
+            if(current.length!==1||Number(points.get(current[0].relationships?.appPricePoint?.data?.id))!==9.99)throw Error('Unexpected current German launch price');
+            const submissions=await get('/v1/apps/'+app+'/reviewSubmissions?include=items,appStoreVersionForReview');
+            if(submissions.data.some(x=>x.attributes.state==='READY_FOR_REVIEW'&&x.attributes.platform==='IOS'))throw Error('Existing iOS draft submission; stop to avoid duplicate');
+            const localizations=await get(vp+'/appStoreVersionLocalizations');
+            const locs=Object.keys(metadata).filter(k=>k!=='notes').map(locale=>localizations.data.find(x=>x.attributes.locale===locale));
+            if(locs.some(x=>!x))throw Error('Required localization missing');
+            const review=await get(vp+'/appStoreReviewDetail');
+            const a=review.data.attributes;
+            if(!(a.contactFirstName&&a.contactLastName&&a.contactPhone&&a.contactEmail)||a.demoAccountRequired!==false)throw Error('Review contact details incomplete');
+            const existing=await get(vp+'/build');
+            if(existing.data&&existing.data.id!==b.id)throw Error('Another build already attached; stop');
+            if(!existing.data)await put(vp+'/relationships/build',link('builds',b.id));
+            const chosen=await get(vp+'/build');
+            if(chosen.data?.id!==b.id)throw Error('Build link not verified');
+            console.log('SCORE_BUILD_ATTACHED='+chosen.data.attributes.version);
+            for(const loc of locs){
+              const data=metadata[loc.attributes.locale];
+              if(Object.entries(data).some(([k,val])=>loc.attributes[k]!==val)){
+                await put('/v1/appStoreVersionLocalizations/'+loc.id,{data:{type:'appStoreVersionLocalizations',id:loc.id,attributes:data}});
+              }
+              console.log('SCORE_METADATA_UPDATED='+loc.attributes.locale);
+            }
+            if(a.notes!==metadata.notes)await put('/v1/appStoreReviewDetails/'+review.data.id,{data:{type:'appStoreReviewDetails',id:review.data.id,attributes:{notes:metadata.notes}}});
+            const check=await get(vp);
+            if(check.data.attributes.releaseType!=='MANUAL'||state(check.data)!=='PREPARE_FOR_SUBMISSION')throw Error('Version changed during preparation');
+            const submission=await put('/v1/reviewSubmissions',{data:{type:'reviewSubmissions',attributes:{platform:'IOS'},relationships:{app:link('apps',app)}}},'POST');
+            if(!submission.data?.id)throw Error('No review submission ID returned');
+            const sid=submission.data.id;
+            console.log('SCORE_REVIEW_DRAFT_CREATED');
+            await put('/v1/reviewSubmissionItems',{data:{type:'reviewSubmissionItems',relationships:{reviewSubmission:link('reviewSubmissions',sid),appStoreVersion:link('appStoreVersions',v.id)}}},'POST');
+            console.log('SCORE_ADDED_FOR_REVIEW');
+            const res=await put('/v1/reviewSubmissions/'+sid,{data:{type:'reviewSubmissions',id:sid,attributes:{submitted:true}}});
+            console.log('SCORE_SUBMISSION_STATE='+res.data?.attributes?.state);
+            const result=await get(vp);
+            console.log('SCORE_FINAL_VERSION_STATE='+state(result.data));
+            console.log('SCORE_RELEASE_TYPE='+result.data.attributes.releaseType);
+            if(!['WAITING_FOR_REVIEW','IN_REVIEW','UNRESOLVED_ISSUES','COMPLETING','COMPLETE'].includes(res.data?.attributes?.state)&&!['WAITING_FOR_REVIEW','IN_REVIEW'].includes(state(result.data)))throw Error('Review submission not confirmed');
+          })().catch(e=>{console.error('SCORE_STOP='+e.message);process.exitCode=1;});
+          NODE
