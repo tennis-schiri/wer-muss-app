@@ -1,0 +1,80 @@
+name: TENNILO Score – App Store review status (read only)
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/score-review-status.yml'
+
+permissions: {}
+concurrency:
+  group: tennilo-score-review-status
+  cancel-in-progress: false
+
+jobs:
+  status:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    # Existing Apple team authentication. No credentials copied or persisted.
+    environment: punktlandung-testflight
+    steps:
+      - name: Read only TENNILO Score 1.0 status
+        shell: bash
+        env:
+          ASC_KEY_ID: ${{ secrets.PUNKTLANDUNG_ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.PUNKTLANDUNG_ASC_ISSUER_ID }}
+          ASC_PRIVATE_KEY: ${{ secrets.PUNKTLANDUNG_ASC_PRIVATE_KEY }}
+        run: |
+          set -euo pipefail
+          node <<'NODE'
+          const crypto = require('node:crypto');
+          const env = process.env;
+          if (!env.ASC_KEY_ID || !env.ASC_ISSUER_ID || !env.ASC_PRIVATE_KEY) {
+            console.error('Existing Apple API authentication unavailable.');
+            process.exit(1);
+          }
+          const privateKey = crypto.createPrivateKey(env.ASC_PRIVATE_KEY.trim());
+          const encode = v => Buffer.from(JSON.stringify(v)).toString('base64url');
+          function token(path) {
+            const now = Math.floor(Date.now()/1000);
+            const unsigned = encode({alg:'ES256',kid:env.ASC_KEY_ID,typ:'JWT'})+'.'+
+              encode({iss:env.ASC_ISSUER_ID,iat:now,exp:now+300,aud:'appstoreconnect-v1',scope:['GET '+path]});
+            return unsigned+'.'+crypto.sign('sha256',Buffer.from(unsigned),
+              {key:privateKey,dsaEncoding:'ieee-p1363'}).toString('base64url');
+          }
+          async function get(path) {
+            if (!/^\/v1\/(apps\/6848615418\/appStoreVersions|appStoreVersions\/[A-Za-z0-9-]+\/(build|appStoreVersionLocalizations))$/.test(path)) {
+              throw new Error('Read scope not allowed');
+            }
+            const result = await fetch('https://api.appstoreconnect.apple.com'+path, {
+              method:'GET', redirect:'error',
+              headers:{Authorization:'Bearer '+token(path),Accept:'application/json'},
+              signal:AbortSignal.timeout(20000)
+            });
+            if (!result.ok) {
+              console.log('Apple read status: '+result.status);
+              return null;
+            }
+            return await result.json();
+          }
+          (async()=>{
+            const versions = await get('/v1/apps/6848615418/appStoreVersions');
+            if (!versions) { process.exitCode=1; return; }
+            const version = versions.data.find(x=>x.type==='appStoreVersions'&&x.attributes.versionString==='1.0'&&x.attributes.platform==='IOS');
+            console.log('SCORE_ACCESS=OK');
+            if (!version) { console.log('SCORE_VERSION_1_0=NOT_FOUND'); return; }
+            const a = version.attributes;
+            console.log('SCORE_VERSION_1_0='+JSON.stringify({state:a.appStoreState||a.appVersionState,releaseType:a.releaseType}));
+            const build = await get('/v1/appStoreVersions/'+version.id+'/build');
+            console.log('SCORE_BUILD='+JSON.stringify(build?.data ? {version:build.data.attributes.version,processingState:build.data.attributes.processingState} : null));
+            const localizations = await get('/v1/appStoreVersions/'+version.id+'/appStoreVersionLocalizations');
+            console.log('SCORE_LOCALIZATIONS='+JSON.stringify(localizations?.data?.map(x=>({
+              locale:x.attributes.locale,
+              description:!!x.attributes.description,
+              keywords:!!x.attributes.keywords,
+              supportUrl:!!x.attributes.supportUrl
+            }))||[]));
+          })().catch(()=>{console.error('Apple read-only status check failed.');process.exitCode=1;});
+          NODE
