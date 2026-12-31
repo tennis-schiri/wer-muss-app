@@ -1,0 +1,34 @@
+name: TENNILO Score – confirm content rights
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/score-content-rights-1-0.yml'
+permissions: {}
+concurrency:
+  group: tennilo-score-content-rights
+  cancel-in-progress: false
+jobs:
+  rights:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    environment: punktlandung-testflight
+    steps:
+      - name: Record owner-confirmed content rights for Score only
+        shell: bash
+        env:
+          ASC_KEY_ID: ${{ secrets.PUNKTLANDUNG_ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.PUNKTLANDUNG_ASC_ISSUER_ID }}
+          ASC_PRIVATE_KEY: ${{ secrets.PUNKTLANDUNG_ASC_PRIVATE_KEY }}
+        run: |
+          set -euo pipefail
+          node <<'NODE'
+          const crypto=require('node:crypto');
+          const env=process.env, app='6848615418', endpoint='/v1/apps/'+app, wanted='DOES_NOT_USE_THIRD_PARTY_CONTENT';
+          const key=crypto.createPrivateKey(env.ASC_PRIVATE_KEY.trim());
+          const enc=v=>Buffer.from(JSON.stringify(v)).toString('base64url');
+          function token(method){const now=Math.floor(Date.now()/1000), payload={iss:env.ASC_ISSUER_ID,iat:now,exp:now+120,aud:'appstoreconnect-v1'};if(method==='GET')payload.scope=['GET '+endpoint]; const unsigned=enc({alg:'ES256',kid:env.ASC_KEY_ID,typ:'JWT'})+'.'+enc(payload);return unsigned+'.'+crypto.sign('sha256',Buffer.from(unsigned),{key,dsaEncoding:'ieee-p1363'}).toString('base64url');}
+          async function call(method){if(!['GET','PATCH'].includes(method))throw Error('Unsupported method');const r=await fetch('https://api.appstoreconnect.apple.com'+endpoint,{method,redirect:'error',headers:{Authorization:'Bearer '+token(method),Accept:'application/json','Content-Type':'application/json'},...(method==='PATCH'?{body:JSON.stringify({data:{type:'apps',id:app,attributes:{contentRightsDeclaration:wanted}}})}:{}),signal:AbortSignal.timeout(20000)});if(!r.ok){const response=await r.json().catch(()=>({}));console.error('SCORE_API_ERROR='+JSON.stringify({status:r.status,codes:response.errors?.map(x=>x.code)}));throw new Error('Apple request failed');}return r.json();}
+          (async()=>{const before=(await call('GET')).data;if(before.id!==app||before.attributes.bundleId!=='de.tennilo.score')throw Error('App mismatch');const existing=before.attributes.contentRightsDeclaration;if(existing&&existing!==wanted)throw Error('Conflicting existing declaration');if(existing!==wanted)await call('PATCH');const after=(await call('GET')).data;if(after.attributes.contentRightsDeclaration!==wanted)throw Error('Not confirmed');console.log('SCORE_CONTENT_RIGHTS_CONFIRMED='+after.attributes.contentRightsDeclaration);})().catch(e=>{console.error('SCORE_STOP='+e.message);process.exitCode=1;});
+          NODE
