@@ -22,10 +22,10 @@ if ! command -v pod >/dev/null 2>&1; then
   HOMEBREW_NO_AUTO_UPDATE=1 brew install cocoapods
 fi
 
-# Generate Flutter's build settings with the Apple-assigned build number.
+# Read the release version from pubspec.yaml; keep Apple's assigned build number.
 # --config-only does not build or sign an app; Xcode Cloud performs the archive.
 flutter build ios --config-only --release --no-codesign \
-  --build-name=1.0 --build-number="$CI_BUILD_NUMBER" \
+  --build-number="$CI_BUILD_NUMBER" \
   --dart-define=JUXILO_RELEASE_ADS="${JUXILO_RELEASE_ADS:-false}"
 
 cd ios

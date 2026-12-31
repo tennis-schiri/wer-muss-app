@@ -49,7 +49,7 @@ jobs:
 
       - name: iPhone-Geräteversion (unsigniert) bauen
         if: github.event_name == 'push' || inputs.target == 'device'
-        run: flutter build ios --release --no-codesign --build-name=1.0 --build-number="$GITHUB_RUN_NUMBER"
+        run: flutter build ios --release --no-codesign --build-number="$GITHUB_RUN_NUMBER"
 
       - name: iPhone-Simulator-Version bauen
         if: inputs.target == 'simulator'

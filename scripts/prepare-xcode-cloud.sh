@@ -10,7 +10,7 @@ fi
 
 bash scripts/prepare-ios.sh
 # Confirm the same native CocoaPods build and generate both dependency lockfiles.
-flutter build ios --release --no-codesign --build-name=1.0 --build-number=1
+flutter build ios --release --no-codesign --build-number=1
 
 # Xcode Cloud needs the committed Xcode project with automatic signing and
 # the registered App ID. This is the Apple team used by TENNILO Score.
@@ -28,7 +28,7 @@ project.targets.each do |target|
     config.build_settings['PRODUCT_BUNDLE_IDENTIFIER'] = bundle_id
     config.build_settings['DEVELOPMENT_TEAM'] = 'UNKGM2B233'
     config.build_settings['CODE_SIGN_STYLE'] = 'Automatic'
-    config.build_settings['MARKETING_VERSION'] = '1.0' if target.name == 'Runner'
+    config.build_settings['MARKETING_VERSION'] = '$(FLUTTER_BUILD_NAME)' if target.name == 'Runner'
   end
   attributes['TargetAttributes'][target.uuid] ||= {}
   attributes['TargetAttributes'][target.uuid]['ProvisioningStyle'] = 'Automatic'

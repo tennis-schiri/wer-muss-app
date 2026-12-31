@@ -36,6 +36,10 @@ Die native Flutter-App und die sechs Browser-Spielprototypen unterstützen **Deu
 
 Das Bedienmuster ist auch für die übrigen Tennilo-Apps vorgesehen; die Umsetzung dort erfolgt separat.
 
+## iOS-Versionsnummern
+
+Die reguläre Wer-muss?!-App übernimmt ihre Release-Version aus `pubspec.yaml` (ab 31.12.2026: 1.0.1). Xcode Cloud vergibt die Buildnummer automatisch; der unsignierte GitHub-Prüfbuild verwendet seine eigene Laufnummer. Nach einer App-Store-Freigabe muss die Release-Version vor weiteren Uploads erhöht werden. Die separat signierte Beta-App (`de.juxilo.wermuss.beta`) behält ihre eigene Version und Konfiguration im Beta-Workflow. Ein TestFlight-Upload veröffentlicht kein Store-Update.
+
 ## Auf dem MacBook testen
 
 Projektordner in VS Code öffnen, dort **Terminal → Neues Terminal** wählen.
