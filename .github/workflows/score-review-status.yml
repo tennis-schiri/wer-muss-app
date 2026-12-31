@@ -51,7 +51,7 @@ jobs:
             }
             const result = await fetch('https://api.appstoreconnect.apple.com'+path, {
               method:'GET', redirect:'error',
-              headers:{Authorization:'Bearer '+token(endpoint),Accept:'application/json'},
+              headers:{Authorization:'Bearer '+token(path),Accept:'application/json'},
               signal:AbortSignal.timeout(20000)
             });
             if (!result.ok) {
@@ -92,7 +92,7 @@ jobs:
               const de=l.attributes.locale==='de-DE';
               console.log('SCORE_DESCRIPTION_FEATURES='+JSON.stringify({locale:l.attributes.locale,watchOptional:de?/watch.*optional|ohne.*watch|am iPhone oder/i.test(l.attributes.description):/watch.*optional|without.*watch|on your iPhone or/i.test(l.attributes.description),nk4:/NK4/i.test(l.attributes.description)}));
             }
-            const schedule=await get('/v1/apps/6848615418/appPriceSchedule');
+            const schedule=await get('/v1/apps/6848615418/appPriceSchedule?include=baseTerritory');
             console.log('SCORE_PRICE_SCHEDULE='+JSON.stringify(schedule?.data?{base:schedule.data.relationships?.baseTerritory?.data?.id||null}:null));
             if(schedule?.data?.id) {
               for (const type of ['manualPrices','automaticPrices']) {
