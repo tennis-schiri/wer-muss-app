@@ -51,7 +51,7 @@ jobs:
             },...(body?{body:JSON.stringify(body)}:{}),signal:AbortSignal.timeout(20000)});
             if(!r.ok){
               let errors=[];try{errors=(await r.json()).errors||[];}catch{}
-              console.error('SCORE_API_ERROR='+JSON.stringify({method,status:r.status,resource:path.split('?')[0].split('/').filter(Boolean).slice(0,2).join('/'),errors:errors.map(e=>({code:e.code,title:e.title,source:e.source?.pointer,detail:String(e.detail||'').replace(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/ig,'[email redacted]').slice(0,800)}))}));
+              console.error('SCORE_API_ERROR='+JSON.stringify({method,status:r.status,resource:path.split('?')[0].split('/').filter(Boolean).slice(0,2).join('/'),errors:errors.map(e=>({code:e.code,title:e.title,source:e.source?.pointer,detail:String(e.detail||'').replace(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/ig,'[email redacted]').slice(0,800),associated:Object.fromEntries(Object.entries(e.meta?.associatedErrors||{}).map(([k,arr])=>[k,(Array.isArray(arr)?arr:[]).map(x=>({code:x.code,title:String(x.title||'').replace(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/ig,'[email redacted]').slice(0,400),detail:String(x.detail||'').replace(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/ig,'[email redacted]').replace(/\+\d[\d ()-]{6,}\d/g,'[phone redacted]').slice(0,800),source:x.source?.pointer}))]))}))}));
               throw Error('Apple request failed');
             }
             return r.status===204?null:await r.json();
