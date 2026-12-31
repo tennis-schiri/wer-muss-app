@@ -1,6 +1,6 @@
 name: TENNILO Score – submit version 1.0 for Apple review
 
-# One dedicated user-authorized review submission. No publication or price changes.
+# One dedicated user-authorized review submission. No publication or price changes. Reuse an existing empty draft after validation failure.
 on:
   push:
     branches: [main]
@@ -51,7 +51,7 @@ jobs:
             },...(body?{body:JSON.stringify(body)}:{}),signal:AbortSignal.timeout(20000)});
             if(!r.ok){
               let errors=[];try{errors=(await r.json()).errors||[];}catch{}
-              console.error('SCORE_API_ERROR='+JSON.stringify({method,status:r.status,resource:path.split('?')[0].split('/').filter(Boolean).slice(0,2).join('/'),errors:errors.map(e=>({code:e.code,title:e.title,source:e.source?.pointer}))}));
+              console.error('SCORE_API_ERROR='+JSON.stringify({method,status:r.status,resource:path.split('?')[0].split('/').filter(Boolean).slice(0,2).join('/'),errors:errors.map(e=>({code:e.code,title:e.title,source:e.source?.pointer,detail:String(e.detail||'').replace(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/ig,'[email redacted]').slice(0,800)}))}));
               throw Error('Apple request failed');
             }
             return r.status===204?null:await r.json();
@@ -83,7 +83,18 @@ jobs:
             const current=prices.data.filter(x=>(!x.attributes.startDate||x.attributes.startDate<=today)&&(!x.attributes.endDate||x.attributes.endDate>today));
             if(current.length!==1||Number(points.get(current[0].relationships?.appPricePoint?.data?.id))!==9.99)throw Error('Unexpected current German launch price');
             const submissions=await get('/v1/apps/'+app+'/reviewSubmissions?include=items,appStoreVersionForReview');
-            if(submissions.data.some(x=>x.attributes.state==='READY_FOR_REVIEW'&&x.attributes.platform==='IOS'))throw Error('Existing iOS draft submission; stop to avoid duplicate');
+            const drafts=submissions.data.filter(x=>x.attributes.state==='READY_FOR_REVIEW'&&x.attributes.platform==='IOS');
+            console.log('SCORE_DRAFT_COUNT='+drafts.length);
+            if(drafts.length!==1)throw Error('Expected exactly one existing iOS draft; no new draft will be created');
+            const draft=drafts[0];
+            const itemsPath='/v1/reviewSubmissions/'+draft.id+'/items';
+            getPaths.add(itemsPath);
+            const items=await get(itemsPath);
+            if(!Array.isArray(items.data)||items.data.length!==0)throw Error('Existing draft is not empty; stop for explicit inspection');
+            const infoPath='/v1/apps/'+app+'/appInfos?include=primaryCategory,appInfoLocalizations,ageRatingDeclaration';
+            getPaths.add(infoPath);
+            const info=await get(infoPath);
+            console.log('SCORE_APP_INFO='+JSON.stringify({entries:info.data?.map(x=>({state:x.attributes.state||x.attributes.appStoreState,ageRating:x.attributes.appStoreAgeRating,category:x.relationships?.primaryCategory?.data?.id,ageDeclaration:!!x.relationships?.ageRatingDeclaration?.data})),localizations:info.included?.filter(x=>x.type==='appInfoLocalizations').map(x=>({locale:x.attributes.locale,privacyPolicy:!!x.attributes.privacyPolicyUrl,appName:!!x.attributes.name,subtitle:!!x.attributes.subtitle})),copyright:!!v.attributes.copyright}));
             const localizations=await get(vp+'/appStoreVersionLocalizations');
             const locs=Object.keys(metadata).filter(k=>k!=='notes').map(locale=>localizations.data.find(x=>x.attributes.locale===locale));
             if(locs.some(x=>!x))throw Error('Required localization missing');
@@ -106,10 +117,8 @@ jobs:
             if(a.notes!==metadata.notes)await put('/v1/appStoreReviewDetails/'+review.data.id,{data:{type:'appStoreReviewDetails',id:review.data.id,attributes:{notes:metadata.notes}}});
             const check=await get(vp);
             if(check.data.attributes.releaseType!=='MANUAL'||state(check.data)!=='PREPARE_FOR_SUBMISSION')throw Error('Version changed during preparation');
-            const submission=await put('/v1/reviewSubmissions',{data:{type:'reviewSubmissions',attributes:{platform:'IOS'},relationships:{app:link('apps',app)}}},'POST');
-            if(!submission.data?.id)throw Error('No review submission ID returned');
-            const sid=submission.data.id;
-            console.log('SCORE_REVIEW_DRAFT_CREATED');
+            const sid=draft.id;
+            console.log('SCORE_REVIEW_DRAFT_REUSED');
             await put('/v1/reviewSubmissionItems',{data:{type:'reviewSubmissionItems',relationships:{reviewSubmission:link('reviewSubmissions',sid),appStoreVersion:link('appStoreVersions',v.id)}}},'POST');
             console.log('SCORE_ADDED_FOR_REVIEW');
             const res=await put('/v1/reviewSubmissions/'+sid,{data:{type:'reviewSubmissions',id:sid,attributes:{submitted:true}}});
