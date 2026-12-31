@@ -20,7 +20,7 @@ jobs:
     # Existing Apple team authentication. No credentials copied or persisted.
     environment: punktlandung-testflight
     steps:
-      - name: Read only TENNILO Score 1.0 status
+      - name: Read only TENNILO Score 1.0 release readiness
         shell: bash
         env:
           ASC_KEY_ID: ${{ secrets.PUNKTLANDUNG_ASC_KEY_ID }}
@@ -45,12 +45,13 @@ jobs:
               {key:privateKey,dsaEncoding:'ieee-p1363'}).toString('base64url');
           }
           async function get(path) {
-            if (!/^\/v1\/(apps\/6848615418\/appStoreVersions|appStoreVersions\/[A-Za-z0-9-]+\/(build|appStoreVersionLocalizations))$/.test(path)) {
+            const endpoint=path.split('?')[0];
+            if (!/^\/v1\/(apps\/6848615418\/(appStoreVersions|appPriceSchedule)|appStoreVersions\/[A-Za-z0-9-]+\/(build|appStoreVersionLocalizations|appStoreReviewDetail)|ciBuildRuns\/33a011fd-ace2-4983-868b-48df4f594c61\/builds|appPriceSchedules\/[A-Za-z0-9-]+\/(manualPrices|automaticPrices)|appStoreVersionLocalizations\/[A-Za-z0-9-]+\/appScreenshotSets)$/.test(endpoint)) {
               throw new Error('Read scope not allowed');
             }
             const result = await fetch('https://api.appstoreconnect.apple.com'+path, {
               method:'GET', redirect:'error',
-              headers:{Authorization:'Bearer '+token(path),Accept:'application/json'},
+              headers:{Authorization:'Bearer '+token(endpoint),Accept:'application/json'},
               signal:AbortSignal.timeout(20000)
             });
             if (!result.ok) {
@@ -76,5 +77,29 @@ jobs:
               keywords:!!x.attributes.keywords,
               supportUrl:!!x.attributes.supportUrl
             }))||[]));
+            const cloud = await get('/v1/ciBuildRuns/33a011fd-ace2-4983-868b-48df4f594c61/builds');
+            console.log('SCORE_CLOUD_BUILD='+JSON.stringify(cloud?.data?.map(x=>({
+              version:x.attributes.version,processingState:x.attributes.processingState,
+              expired:x.attributes.expired,buildAudienceType:x.attributes.buildAudienceType,
+              usesNonExemptEncryption:x.attributes.usesNonExemptEncryption
+            }))||[]));
+            const review = await get('/v1/appStoreVersions/'+version.id+'/appStoreReviewDetail');
+            const ra=review?.data?.attributes;
+            console.log('SCORE_REVIEW_DETAIL='+JSON.stringify(ra?{contactComplete:!!(ra.contactFirstName&&ra.contactLastName&&ra.contactPhone&&ra.contactEmail),notes:!!ra.notes,demoAccountRequired:ra.demoAccountRequired}:null));
+            for (const l of localizations?.data||[]) {
+              const shots=await get('/v1/appStoreVersionLocalizations/'+l.id+'/appScreenshotSets?include=appScreenshots');
+              console.log('SCORE_SCREENSHOTS='+JSON.stringify({locale:l.attributes.locale,sets:shots?.data?.map(x=>({display:x.attributes.screenshotDisplayType,count:x.relationships?.appScreenshots?.data?.length??null}))||[]}));
+              const de=l.attributes.locale==='de-DE';
+              console.log('SCORE_DESCRIPTION_FEATURES='+JSON.stringify({locale:l.attributes.locale,watchOptional:de?/watch.*optional|ohne.*watch|am iPhone oder/i.test(l.attributes.description):/watch.*optional|without.*watch|on your iPhone or/i.test(l.attributes.description),nk4:/NK4/i.test(l.attributes.description)}));
+            }
+            const schedule=await get('/v1/apps/6848615418/appPriceSchedule');
+            console.log('SCORE_PRICE_SCHEDULE='+JSON.stringify(schedule?.data?{base:schedule.data.relationships?.baseTerritory?.data?.id||null}:null));
+            if(schedule?.data?.id) {
+              for (const type of ['manualPrices','automaticPrices']) {
+                const prices=await get('/v1/appPriceSchedules/'+schedule.data.id+'/'+type+'?filter%5Bterritory%5D=DEU&include=appPricePoint,territory&limit=200');
+                const points=new Map((prices?.included||[]).filter(x=>x.type==='appPricePoints').map(x=>[x.id,x.attributes.customerPrice]));
+                console.log('SCORE_DE_PRICE='+JSON.stringify({type,entries:prices?.data?.map(x=>({start:x.attributes.startDate,end:x.attributes.endDate,price:points.get(x.relationships?.appPricePoint?.data?.id)}))||[]}));
+              }
+            }
           })().catch(()=>{console.error('Apple read-only status check failed.');process.exitCode=1;});
           NODE
