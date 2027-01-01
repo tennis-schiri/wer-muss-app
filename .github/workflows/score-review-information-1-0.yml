@@ -1,0 +1,40 @@
+name: TENNILO Score – update review information for 1.0
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/score-review-information-1-0.yml'
+permissions: {}
+concurrency:
+  group: tennilo-score-review-information-1-0
+  cancel-in-progress: false
+jobs:
+  notes:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    environment: punktlandung-testflight
+    steps:
+      - name: Save review information for the exact submitted Score version
+        shell: bash
+        env:
+          ASC_KEY_ID: ${{ secrets.PUNKTLANDUNG_ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.PUNKTLANDUNG_ASC_ISSUER_ID }}
+          ASC_PRIVATE_KEY: ${{ secrets.PUNKTLANDUNG_ASC_PRIVATE_KEY }}
+        run: |
+          set -euo pipefail
+          node <<'NODE'
+          const crypto=require('node:crypto');
+          const env=process.env, app='6848615418', version='a8e67f81-5d2d-4bee-ad76-c83c756be940', submission='3fc2a1fa-6e60-406b-be58-baee5e326f79';
+          const notes="Guideline 2.1 – Additional information for TENNILO Score 1.0 (build 14)\n\n1. Physical-device demonstration: the screen recording starts on the iPhone Home Screen, launches TENNILO Score, and shows match configuration, the German/English language switch, manual scoring, a changeover timer, live statistics and point-by-point history. The recording is intended to accompany our App Review reply.\n\n2. Purpose and audience: TENNILO Score is a tennis scorekeeping utility for recreational and competitive tennis players, coaches and match observers. It helps users track the current score, server, match duration, changeovers, and point history without having to remember the score. It supports singles, doubles, mixed doubles and NK4, with configurable match formats and tennis scoring rules. It is not a match officiating or rule-certification service.\n\n3. Setup and main features: No registration, login, account, demo credentials, sample files, or internet connection are required for iPhone scoring. Open Settings, choose Singles (or another match type) and match rules, then tap Start match and select the first server. Tap either score tile to award a point; Undo reverses the last point. View the live statistics, Live Log and local History. The optional Apple Watch companion requires a paired iPhone for match preparation. Install and open the companion app and open TENNILO Score on the iPhone. Once set up, the Watch can record points locally during connection interruptions. Reopen the iPhone app to synchronize queued actions and check both scores. Do not score simultaneously on both devices while actions are awaiting synchronization.\n\n4. External services/platforms: Core scoring is implemented locally on iPhone and Apple Watch; Apple WatchConnectivity is used for paired-device synchronization. There are no required third-party backend services, data providers, authentication providers, payment processors, AI services, advertising SDKs or cloud synchronization. Match data is stored locally. Users can access optional support/privacy information via the developer website.\n\n5. Regions: The app's functionality and match rules are consistent across distribution regions. The interface is available in English and German; there are no region-exclusive features.\n\n6. Rights/regulation: The app does not operate a regulated service and contains no protected third-party content. It is a tennis scorekeeping utility, not an official officiating service. No third-party content licences are required.\n\n7. Purchases: TENNILO Score is a paid app purchased once through the App Store. All features, including the optional Apple Watch companion, are included. There are no in-app purchases, subscriptions, paid feature unlocks or advertising.";
+          const key=crypto.createPrivateKey(env.ASC_PRIVATE_KEY.trim());
+          const enc=v=>Buffer.from(JSON.stringify(v)).toString('base64url');
+          function token(method,path){const now=Math.floor(Date.now()/1000), payload={iss:env.ASC_ISSUER_ID,iat:now,exp:now+120,aud:'appstoreconnect-v1'};if(method==='GET')payload.scope=['GET '+path];const unsigned=enc({alg:'ES256',kid:env.ASC_KEY_ID,typ:'JWT'})+'.'+enc(payload);return unsigned+'.'+crypto.sign('sha256',Buffer.from(unsigned),{key,dsaEncoding:'ieee-p1363'}).toString('base64url');}
+          const vp='/v1/appStoreVersions/'+version;
+          const lp='/v1/apps/'+app+'/appStoreVersions';
+          const sp='/v1/apps/'+app+'/reviewSubmissions?include=items,appStoreVersionForReview';
+          const allowedGets=new Set([lp,vp+'/build',vp+'/appStoreReviewDetail',sp]);
+          let detailId=null;
+          async function call(method,path,body){if(method==='GET'?!allowedGets.has(path):method!=='PATCH'||!detailId||path!=='/v1/appStoreReviewDetails/'+detailId||body?.data?.id!==detailId||body?.data?.attributes?.notes!==notes)throw Error('Operation outside Score review notes scope');const r=await fetch('https://api.appstoreconnect.apple.com'+path,{method,redirect:'error',headers:{Authorization:'Bearer '+token(method,path),Accept:'application/json','Content-Type':'application/json'},...(body?{body:JSON.stringify(body)}:{}),signal:AbortSignal.timeout(20000)});if(!r.ok){const response=await r.json().catch(()=>({}));console.error('SCORE_API_ERROR='+JSON.stringify({status:r.status,codes:response.errors?.map(x=>x.code)}));throw new Error('Apple request failed');}return r.json();}
+          (async()=>{const v=(await call('GET',lp)).data.find(x=>x.id===version&&x.attributes.versionString==='1.0'&&x.attributes.platform==='IOS');if(!v||v.attributes.releaseType!=='MANUAL')throw Error('Version mismatch');const status=v.attributes.appStoreState||v.attributes.appVersionState;const s=(await call('GET',sp)).data.find(x=>x.id===submission);if(!s)throw Error('Review submission mismatch');console.log('SCORE_REVIEW_STATE='+JSON.stringify({version:status,submission:s.attributes.state}));if(!['REJECTED','METADATA_REJECTED','DEVELOPER_REJECTED','PREPARE_FOR_SUBMISSION','UNRESOLVED_ISSUES','WAITING_FOR_REVIEW','IN_REVIEW'].includes(status)&&s.attributes.state!=='UNRESOLVED_ISSUES')throw Error('Unexpected review state');const b=(await call('GET',vp+'/build')).data;if(b.attributes.version!=='14')throw Error('Build mismatch');const before=(await call('GET',vp+'/appStoreReviewDetail')).data;detailId=before.id;if(before.attributes.notes!==notes){await call('PATCH','/v1/appStoreReviewDetails/'+detailId,{data:{type:'appStoreReviewDetails',id:detailId,attributes:{notes}}});}const after=(await call('GET',vp+'/appStoreReviewDetail')).data;if(after.attributes.notes!==notes)throw Error('Notes readback mismatch');console.log('SCORE_REVIEW_NOTES_CONFIRMED=true');})().catch(e=>{console.error('SCORE_STOP='+e.message);process.exitCode=1;});
+          NODE
