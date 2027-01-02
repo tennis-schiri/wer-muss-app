@@ -1,0 +1,72 @@
+name: JUXILO – Qualitätsprüfung (kein Upload)
+
+on:
+  pull_request:
+    paths:
+      - 'AGENTS.md'
+      - 'docs/QUALITY-BASELINE.md'
+      - '.github/workflows/quality-check.yml'
+      - 'demo/**'
+      - 'lib/**'
+      - 'test/**'
+      - 'assets/**'
+      - 'ios/**'
+      - 'android/**'
+      - 'pubspec.yaml'
+      - 'pubspec.lock'
+      - 'apps/punktlandung/**'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: juxilo-quality-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  web:
+    name: Browser-Spielmechanik ohne Veröffentlichung
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Alle vorhandenen Demo-Tests
+        run: |
+          set -euo pipefail
+          for f in demo/tests/*.cjs; do node "$f"; done
+
+  flutter:
+    name: Flutter – ${{ matrix.app }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - app: Wer muss?!
+            directory: .
+          - app: Punktlandung!
+            directory: apps/punktlandung
+    defaults:
+      run:
+        working-directory: ${{ matrix.directory }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - name: Abhängigkeiten
+        run: flutter pub get
+      - name: Analyse
+        run: flutter analyze --no-fatal-infos
+      - name: Unit- und Widget-Tests
+        run: flutter test
